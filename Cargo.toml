@@ -1,6 +1,6 @@
 [package]
 name = "rkit"
-version = "1.16.6"
+version = "1.16.7"
 edition = "2024"
 
 [dependencies]
