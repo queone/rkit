@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | AC2 ports the tree utility to a standard-library-only Rust binary with deterministic traversal, skipped-descendant warnings, contextual root failures, compatibility output, isolated builds, and Cargo installation; AC5 ports dos2unix with byte-safe preview and conversion, explicit multi-binary layout, contextual failures, and macOS toolchain setup; AC6 adds space-separated scoped Rust builds while preserving package-wide release validation |
+| 1.18.1 | AC60: adopt Govna v0.61.0 canon |
 | 1.18.0 | AC61: repoctl --version prints the v form; repoctl 0.4.0 |
 | 1.17.0 | AC59: attune --version prints the v form; attune 0.2.0 |
 | 1.16.10 | AC58: adopt Govna v0.60.0 canon |

@@ -117,7 +117,7 @@ Note: colors are xterm-256 index 231 with bold for the name and headings (one se
 - Run all repository validation through `./build.sh`.
 - Declare every installable Cargo binary with an explicit literal `[[bin]]` name and path.
 - Declare exactly one literal `PROGRAM_VERSION: &str` strict stable SemVer value in each declared binary path.
-- Print exactly `<utility-id> <MAJOR.MINOR.PATCH>` or `<utility-id> v<MAJOR.MINOR.PATCH>` plus its newline for `--version` with no stderr output.
+- Print exactly `<utility-id> v<MAJOR.MINOR.PATCH>` plus its newline for `--version` with no stderr output.
 - Validate every utility declaration before compilation.
 - Validate each compiled utility before installing it.
 - Validate every compiled utility before writing release metadata.
