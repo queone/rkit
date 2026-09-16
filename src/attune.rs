@@ -37,7 +37,7 @@ where
 {
     let args: Vec<OsString> = args.into_iter().map(Into::into).collect();
     if args.len() == 1 && matches!(args[0].to_str(), Some("-v" | "--version" | "v" | "version")) {
-        let _ = writeln!(stdout, "attune {version}");
+        let _ = writeln!(stdout, "attune v{version}");
         return 0;
     }
     if args.is_empty()
@@ -263,5 +263,20 @@ mod tests {
     #[test]
     fn explicit_false_is_supported() {
         assert!(!bool_value(Some("false")).unwrap());
+    }
+    #[test]
+    fn version_requests_print_the_v_form() {
+        for request in ["-v", "--version", "v", "version"] {
+            let mut stdout = Vec::new();
+            let mut stderr = Vec::new();
+            let code = run([request], "9.9.9", &mut stdout, &mut stderr);
+            assert_eq!(code, 0, "request {request}");
+            assert_eq!(
+                String::from_utf8(stdout).unwrap(),
+                "attune v9.9.9\n",
+                "request {request}"
+            );
+            assert!(stderr.is_empty(), "request {request}");
+        }
     }
 }
