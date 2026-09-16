@@ -440,7 +440,7 @@ fn documentation_matches_repoctl_result_and_streaming_lifecycles() {
         assert!(text.contains("build") && text.contains("clone"));
         assert!(text.contains("GOVERNA_FORCE_TTY"));
     }
-    assert!(readme.contains("repoctl 0.3.0"));
+    assert!(readme.contains("repoctl v0.4.0"));
     assert!(readme.contains("completed") && readme.contains("live processing row"));
     assert!(architecture.contains("Complete status and pull operations"));
 }
@@ -741,7 +741,7 @@ fn help_and_version_are_terminal_commands() {
     let fixture = Fixture::new();
     let version = fixture.command(&["--version"]);
     assert!(version.status.success());
-    assert_eq!(stdout(&version), "repoctl 0.3.0\n");
+    assert_eq!(stdout(&version), "repoctl v0.4.0\n");
     assert!(stderr(&version).is_empty());
 
     let help = fixture.command(&["--help"]);

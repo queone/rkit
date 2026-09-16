@@ -102,7 +102,7 @@ where
             Ok(0)
         }
         Command::Version => {
-            emit(stdout, stderr, &format!("{PROGRAM_NAME} {version}\n"))?;
+            emit(stdout, stderr, &format!("{PROGRAM_NAME} v{version}\n"))?;
             Ok(0)
         }
         Command::Status { repos } => run_local(Operation::Status, repos, color, stdout, stderr),
@@ -1077,6 +1077,22 @@ Summary rows are sorted by Origin and show Repo, Origin, and operation Status.\n
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn version_requests_print_the_v_form() {
+        for request in ["-v", "--version"] {
+            let mut stdout = Vec::new();
+            let mut stderr = Vec::new();
+            let code = run([request], "9.9.9", &mut stdout, &mut stderr).expect("version request");
+            assert_eq!(code, 0, "request {request}");
+            assert_eq!(
+                String::from_utf8(stdout).unwrap(),
+                "repoctl v9.9.9\n",
+                "request {request}"
+            );
+            assert!(stderr.is_empty(), "request {request}");
+        }
+    }
 
     struct BrokenWriter;
 

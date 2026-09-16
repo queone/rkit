@@ -428,7 +428,7 @@ OpenSSL dependency for TLS; no new dependency was added.
 ### repoctl
 
 ```text
-repoctl 0.3.0
+repoctl v0.4.0
 Control a collection of local Git repositories.
 ```
 
