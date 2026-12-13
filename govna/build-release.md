@@ -2,169 +2,48 @@
 
 ## Build and Test Rules
 
-- Keep one documented canonical build command.
-- Route formatting, checks, tests, and packaging through it.
+- Keep one build command, `./build.sh`, and route formatting, checks, tests, and packaging through it.
 - Keep release work out of routine implementation.
-
-Use self-contained `build.sh` for build, release prep, and release work without external govna tools.
-
-### Build Presentation
-
-- Reuse the canonical build color policy and palette across supported CODE stacks.
-- Color phase headings, command previews, status values, failures, prep output, and release output by semantic role.
-- Emit plain output when stdout is not a terminal.
-- Emit plain output when `NO_COLOR` is set.
-- Emit plain output when `TERM=dumb`.
-- Require a 256-color-capable terminal before emitting ANSI sequences.
-- Preserve plain-text content and output streams when color is disabled.
-- Keep self-contained build scripts compatible with Bash 3.2.
-
-## Minimum Validation
-
 - Require formatting, static checks, automated tests, and behavior-aligned docs to pass.
-
-## Rust Compilation Reuse
-
-- Keep separate Clippy, test, and release-build validation unless a measured change preserves their coverage.
-- Reopen optimization work when build duration becomes materially costly.
-- Reopen optimization work when stable Cargo or Clippy behavior offers measurable artifact reuse.
-- Reopen compiler-cache evaluation only with Director authorization.
-- Record the toolchain version, exact commands, isolated target-directory conditions, repeated timings, and unchanged validation coverage in any renewed investigation.
-- Compare release-prep changes in disposable repository copies with isolated Cargo and installation roots.
-- Require lower median warm duration in every representative Rust consumer.
-- Require at least 25 percent lower aggregate warm duration before adopting a release-prep optimization.
-
-Note: Cargo may compile overlapping dependency graphs separately because Clippy, tests, and release builds use different analysis, code-generation, and profile artifacts. Direct measurements did not demonstrate a reliable wall-clock improvement from command reordering alone.
-
-### Rust Release Prep
-
-- Run `./build.sh prep -t '<token>' vX.Y.Z "message"` during Package.
-- Use the token printed by the successful final full build reviewed during Ratify.
-- Treat `GOVNA_PREP_VALIDATION_TOKEN` as a compatibility fallback for callers that omit the option.
-- Run `./build.sh refresh-validation-token -b <scratch-baseline> -t '<token>'` after exact baseline-only audit-adoption completion.
-- Use the refreshed token as Package evidence.
-- Omit the token to require a fallback pre-change full build.
-- Require prep to recompute HEAD and the Git-visible-state fingerprint before writes.
-- Run one post-change full build after prep writes.
-- Reuse one prep-owned isolated Cargo target across fallback validation, Cargo.lock refresh, and post-change validation.
-- Keep prep responsible for shared-target cleanup.
-- Use `-v, --verbose` to stream complete prep phase output.
-- Replay captured phase output on failure in default mode.
-- Reject `--no-build, -B` outside Rust dry-run prep.
-
-## Canonical Build Commands
-
-```bash
-./build.sh
-```
-
-To scope the run to selected commands:
-
-```bash
-./build.sh <target> [<target> ...]
-```
-
-Use space-separated target names. Supported CODE stacks may retain package-wide shared-code validation while limiting target-specific checks, tests, artifacts, and installation to the selected targets.
-
-Run `./build.sh` without targets for repository-wide validation. Follow the applicable stack guidance above for release-prep evidence, pre-change validation, and build-state reuse. Release-prep validation uses the package-wide form.
-
-## Independent Utility Versions
-
-- Treat the repository/package version as the version input and release metadata governed by the existing release mechanism.
-- Require one normalized record for each installable utility with its canonical target name, declaration location, declared version, and `--version` invocation.
-- Accept only `^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$` as a strict stable SemVer declaration.
-- Require `--version` to exit 0.
-- Require `--version` to print exactly `<utility-id> v<MAJOR.MINOR.PATCH>` plus its newline to stdout.
-- Require `--version` to write nothing to stderr.
-- Validate every declaration before compilation.
-- Validate each compiled utility result before installing that utility.
-- Validate every compiled utility result before release-metadata writes.
-- Reject missing, empty, malformed, duplicate, orphaned, and mis-mapped records with a non-zero error that names the utility and recovery action.
-- Preserve all independent utility declarations and outputs during repository release prep.
+- Run `./build.sh --markdown` (`-m`) when only Markdown files changed since the last commit. It runs only the
+  Markdown checks, refuses any other changed file, and never counts as release evidence.
+- Run `./build.sh fit "release message"` to check a release message; it writes nothing.
 
 ## Pre-Release Checklist
 
-- Start this checklist only when the Director explicitly requests a valid Package instruction for the established Ratified release batch.
-- Map every unpackaged AC with implementation in the unreleased repository state to the complete pending release batch.
-- Require every pending release-batch member to complete Ratify before prep.
-- Reject prep while excluded implemented work remains in the unreleased repository state.
-- Require the unique release-message AC-reference set to equal the established release batch before prep.
-- Require the established release batch to equal the complete pending release batch before prep.
-- Reject a release message longer than 80 bytes before prep.
-- Prohibit a smaller release batch while excluded implemented work remains.
-- Prohibit automatic release-batch splitting.
-- Do not treat `./build.sh prep ...` or ordinary build-preparation language as a workflow request.
-- Apply this checklist equally to an established empty release batch.
-- Describe each direct-handled change in the release message for an empty release batch.
-- Reject a release message without AC references while any unpackaged implemented AC exists.
-
-Note: the operator flow has two steps.
-
 1. **Run prep.**
-   - Classify the AC scope under semver.
-   - Draft a release message that names the delivered user-visible result and every established release-batch AC reference in no more than 80 bytes.
-   - Name each direct-handled companion change inside that user-visible result without an AC reference.
-   - Keep the release message on one line and inside one Markdown table cell.
-   - Exclude every AC reference outside the established release batch.
-   - Use the successful final full build and clean Ratify review as current Package evidence.
-   - Use the successful final full build as current Package evidence for an empty release batch.
-   - Rerun applicable validation before prep when Package evidence is missing or stale.
-   - Run the stack-defined `./build.sh prep vX.Y.Z "message"` invocation.
-   - Pass current validation evidence with `--validation-token` or `-t` when supported.
-   - Keep Go prep free of canonical build, Go build, and Go dependency commands.
-   - Reserve validation-token evidence for Rust prep.
-   - Refresh validation-token evidence for Rust prep.
-   - Use `--dry-run` or `-n` to inspect without writes.
-
-   Before running prep, satisfy this repository's declared version-target contract and keep repository/package and independently versioned utility declarations aligned as required by its Project Practices.
+   - Write a release message of at most 80 bytes, on one line, that names the user-visible result and each
+     AC in the batch, and no other AC.
+   - Name each direct change inside that result, without an AC reference.
+   - Meet this repository's version-target rule in `## Project Practices`.
+   - Run `./build.sh prep -t '<token>' vX.Y.Z "message"`, with the token that the last passing full build
+     printed; add `--dry-run` (`-n`) to look without writes, or `-v` (`--verbose`) to stream its output.
+   - Omit the token to make prep run a full build first; `GOVNA_PREP_VALIDATION_TOKEN` stands in for `-t`.
+   - Expect prep and release to write Git objects for their snapshots; a declined release leaves objects
+     for Git to prune.
+   - A full build runs after prep edits. It installs the package's utilities. A library-only
+     package has nothing to install. Prep sets the package version and leaves utility versions alone.
+   - A failure after writes prints recovery commands for the planned files and any lockfile.
+     Restoring those files overwrites later edits. It does not undo a utility installation.
 2. **Run the printed release command.**
-   - Run `./build.sh vX.Y.Z "message"`.
-   - Confirm the displayed candidate files and exact release sequence.
-   - Approve the interactive prompt to commit, compile, validate, install, tag, and push.
+   - The command includes `--tree` with the snapshot prepared by prep. Release rejects a changed tree.
+   - Without `--yes`, check the candidate files and steps it shows, then approve its prompt to commit,
+     tag and push. Release does not rebuild or reinstall. If the new commit fails verification,
+     the script prints a command to undo that commit and keep the files.
+   - Append `--yes` (`-y`) only under `AGENTS.md` `## Release`, after its changed-path list.
 
-- End the structured Package completion report with `Run below to release:`.
-- Place the exact release command immediately after that line.
-- Add nothing after the release command.
+## CHANGELOG Conventions
 
-### Appendix: what prep does
+- Prep writes each `CHANGELOG.md` row; leave old rows as they are and add no backfill.
 
-`./build.sh prep` performs release bookkeeping in every CODE stack. Go and Terraform prep perform bookkeeping only. Rust prep adds a fallback pre-change full build when validation evidence is missing or stale and one post-change full build after its writes. Swift prep runs the canonical build before its writes and again with installation after them unless `-B` skips both. Every stack follows these bookkeeping phases:
+## Release History Format
 
-1. **Validate inputs.** Require strict stable SemVer and one non-empty, single-line, table-safe message of no more than 80 bytes.
-2. **Validate git state.** Inside a git work tree, target tag does not exist yet, HEAD is not at the latest tag with a clean working tree.
-3. **Process version targets.**
-   - Detect every version target.
-   - Validate every version target.
-   - Follow this repository's Project Practices.
-   - Follow the stack build implementation.
-   - Reject missing, malformed, duplicate, or unsafe targets before any write.
-   - Reject a bumped utility's README whose `### Usage` block cannot match the help probe.
-4. **Guard CHANGELOG shape and idempotency.**
-   - Detect the root `CHANGELOG.md` target.
-   - Require the canonical heading and two-column table.
-   - Reject an existing row for the target version before any write.
-5. **Parse AC refs.** Scan the release message for `AC[0-9]+`; require one matching AC file for every unique reference after the Operator verifies exact release-batch equality. Accept a message without AC references.
-6. **Apply writes.**
-   - Apply idempotent version bumps.
-   - Rewrite each bumped utility's README `### Usage` version line.
-   - Insert the CHANGELOG row under `| Unreleased | |`.
-   - Delete each released AC file whole.
-   - Sweep matching AC-pointer IE lines from `plan.md`.
-   - Skip writes under `--dry-run` or `-n`.
-   - Leave already-swept lines unchanged on rerun.
-7. **Verify and report.** Reject results outside the planned paths, verify every planned transformation, and print one shell-safe two-argument release command.
+- Start a new `history.md` with the heading `# <repository name> History` and the paragraph below.
+- Head each release section `## vMAJOR.MINOR.PATCH`, newest first, from the first release after adoption.
+- Order the labels `Added:`, `Changed:`, `Removed:`, `Deferred:`, `Decisions:`, `Risks:`; skip an empty label.
+- Write each label on its own line, then one fact per bullet, in condensed Simplified Technical English.
+- Indent each later line of a bullet by two spaces.
 
-CHANGELOG row shape (enforced by prep's insertion code and by convention):
-
-- Use a `# Changelog` heading.
-- Follow it with the two-column `| Version | Summary |` table.
-- Use `|---------|---------|` as the separator.
-- Keep `| Unreleased | |` as the first data row.
-- Add one row per release.
-- Keep summaries single-line and no longer than 500 characters.
-- Escape each literal pipe in a summary as `\|`.
-- Lead summaries with the AC reference when one exists.
-- Versions are unprefixed (`0.29.0`, not `v0.29.0`).
-- Do not backfill historical tags or invent alternative shapes (Keep-a-Changelog, sectioned `## vX.Y.Z`, etc.).
+> One section per release, newest first: what the release added, changed, removed, or deferred in the product, its design, and its code, and why. Governance, toolchain, and release mechanics stay in `CHANGELOG.md` and git. Settled design is in `arch.md`. Search it to learn why a release changed the product.
 
 ## Project Practices

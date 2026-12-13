@@ -109,14 +109,14 @@ delegated Git clone/pull and repository build operations.
 - `tests/web_cli.rs`: compiled `web` argument-validation, diagnostics, and version coverage
 - `tests/cash5_cli.rs`: compiled `cash5` argument-validation, diagnostics, and version coverage
 - `tests/swatch_cli.rs`: compiled `swatch` shorthand, alias, rendering, diagnostics, and documentation coverage
-- `tests/build_cli.sh`: build routing and release-safety coverage
+- `gavel` tests build routing and release safety for the shared Rust build script.
 - `build.sh`: isolated Cargo validation and package-binary installation
 
 ## Core Files
 
 - `AGENTS.md`: base governance contract
-- `plan.md`: prioritized roadmap and approved direction
-- `build.sh`: self-contained build / release-prep / release script (Bash 3.2+, no external tools)
+- `plan.md`: open and deferred ideas
+- `build.sh`: self-contained build / release-prep / release script (Bash 5.0+ and Cargo)
 - `Cargo.toml`: Rust package, library, and binary declarations
 - `src/lib.rs`: package-binary module boundary
 - `src/bin/`: process entrypoints
@@ -129,8 +129,7 @@ delegated Git clone/pull and repository build operations.
 - `tests/tree_cli.rs`: end-to-end `tree` tests
 - `tests/dos2unix_cli.rs`: end-to-end `dos2unix` tests
 - `tests/repoctl_cli.rs`: end-to-end `repoctl` tests
-- `tests/build_cli.sh`: Bash 3.2-compatible build and release routing tests
-- `govna/development-cycle.md`: workflow from roadmap through release
+- `govna/development-guidelines.md`: Rust and CLI conventions
 - `govna/ac-template.md`: acceptance-criteria template for new work
 - `govna/build-release.md`: build, test, and release rules
 
@@ -314,7 +313,7 @@ delegated Git clone/pull and repository build operations.
 1. Reject an empty/whitespace-only query before building any request.
 2. Build the alphabetically-sorted, form-urlencoded DuckDuckGo query URL and send it through a timeout-aware HTTPS transport (a local, injectable variant of `pman`'s pattern, since `pman.rs`'s own transport has no configurable timeout and is outside this utility's file scope).
 3. Scrape `.result`/`.result__title a`/`.result__url`/`.result__snippet` via `scraper`, decoding each result's DuckDuckGo redirect-wrapper link.
-4. `-j` prints the results as JSON and returns; `--open N` opens the Nth result's link directly. Otherwise, when stdout and stdin are both terminals, open an injectable interactive picker (`nucleo-picker`-backed; a single `<title>  <truncated snippet>` line per row, since the crate has no split-preview-pane mechanism) — Enter opens the selected link, Esc/cancel is a silent no-op, matching Go's `go-fzf`-backed picker exactly including the cancel behavior. When not a terminal, fall back to a numbered list instead (`web`'s AC30 default). Every open path routes through an injectable `BrowserOpener` (the default system opener, or a `-b`/`--browser`-specified command).
+4. `-j` prints the results as JSON and returns; `--open N` opens the Nth result's link directly. Otherwise, when stdout and stdin are both terminals, open an injectable interactive picker (`nucleo-picker`-backed; a single `<title>  <truncated snippet>` line per row, since the crate has no split-preview-pane mechanism) — Enter opens the selected link, Esc/cancel is a silent no-op, matching Go's `go-fzf`-backed picker exactly including the cancel behavior. When not a terminal, fall back to a numbered list instead (`web`'s default in release 1.12.0). Every open path routes through an injectable `BrowserOpener` (the default system opener, or a `-b`/`--browser`-specified command).
 5. Apply the documented timeout/User-Agent/Referrer defaults whenever the corresponding flag and environment variable are both absent — deliberately diverging from Go, whose real behavior silently sent no timeout and empty headers in that case despite documenting the same defaults.
 6. Preserve its timeout-aware TCP transport while constructing the client connector through the shared verified TLS trust boundary.
 
@@ -339,7 +338,7 @@ delegated Git clone/pull and repository build operations.
 
 ## AC Lifecycle Control Flow
 
-The governed change path is `Draft → Audit → Refine → Implement → Ratify → Package`. Draft creates the AC; Audit, Refine, Implement, and Ratify are the four AC phases; Package is post-Ratify release preparation and is not a fifth phase.
+Follow `AGENTS.md` for planning, approval, implementation, review, and release.
 
 ## Architecture Notes
 
@@ -370,6 +369,10 @@ The governed change path is `Draft → Audit → Refine → Implement → Ratify
 - Use tracked Cargo installation for full builds.
 - Use untracked forced Cargo installation for explicitly selected binaries so
   unselected binaries and Cargo tracking metadata remain unchanged.
+
+## Product Direction
+
+Describe the product direction.
 
 ## Conventions
 

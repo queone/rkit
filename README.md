@@ -94,7 +94,8 @@ Run `./build.sh` without targets for handoff and release validation.
 
 ## Governance
 
-This repo is governed by an explicit session-entry contract for AI coding agents — see [`govna/operator-contract-rationale.md`](govna/operator-contract-rationale.md) for the design reasoning and [`AGENTS.md`](AGENTS.md) for the operational rules.
+See [`AGENTS.md`](AGENTS.md) for the rules that govern AI coding agents in this project.
+
 ## Utilities
 
 ### attune
