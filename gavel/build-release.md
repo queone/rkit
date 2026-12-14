@@ -18,7 +18,7 @@
    - Meet this repository's version-target rule in `## Project Practices`.
    - Run `./build.sh prep -t '<token>' vX.Y.Z "message"`, with the token that the last passing full build
      printed; add `--dry-run` (`-n`) to look without writes, or `-v` (`--verbose`) to stream its output.
-   - Omit the token to make prep run a full build first; `GOVNA_PREP_VALIDATION_TOKEN` stands in for `-t`.
+   - Omit the token to make prep run a full build first; `GAVEL_PREP_VALIDATION_TOKEN` stands in for `-t`.
    - Expect prep and release to write Git objects for their snapshots; a declined release leaves objects
      for Git to prune.
    - A full build runs after prep edits. It installs the package's utilities. A library-only

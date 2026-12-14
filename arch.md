@@ -129,9 +129,9 @@ delegated Git clone/pull and repository build operations.
 - `tests/tree_cli.rs`: end-to-end `tree` tests
 - `tests/dos2unix_cli.rs`: end-to-end `dos2unix` tests
 - `tests/repoctl_cli.rs`: end-to-end `repoctl` tests
-- `govna/development-guidelines.md`: Rust and CLI conventions
-- `govna/ac-template.md`: acceptance-criteria template for new work
-- `govna/build-release.md`: build, test, and release rules
+- `gavel/development-guidelines.md`: Rust and CLI conventions
+- `gavel/ac-template.md`: acceptance-criteria template for new work
+- `gavel/build-release.md`: build, test, and release rules
 
 ## Data And Control Flow
 

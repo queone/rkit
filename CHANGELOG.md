@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | |
+| 1.18.3 | AC62 Move shared project files and guides to gavel v0.16.0 |
 | 1.18.2 | Adopt gavel v0.12.0, remove CLAUDE.md and old build tests, clear stale notes |
 | 1.18.1 | AC60: adopt Govna v0.61.0 canon |
 | 1.18.0 | AC61: repoctl --version prints the v form; repoctl 0.4.0 |

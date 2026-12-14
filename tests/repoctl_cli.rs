@@ -569,13 +569,13 @@ fn clone_qualified_owner_repo_bypasses_scope_and_gh() {
     // Deliberately no `gh` stub: proves the qualified OWNER/REPO form never
     // shells out to `gh` at all, even to a foreign (non-scoped) owner.
 
-    let output = fixture.command(&["c", "govna/anatine"]);
+    let output = fixture.command(&["c", "acme/anatine"]);
     assert!(output.status.success(), "{}", stderr(&output));
     let text = stdout(&output);
-    assert!(text.contains("https://github.com/govna/anatine"));
+    assert!(text.contains("https://github.com/acme/anatine"));
     assert!(text.contains("Cloned"));
     assert!(fixture.path.join("anatine/.git").is_dir());
-    assert!(text.contains("cloned https://github.com/govna/anatine.git"));
+    assert!(text.contains("cloned https://github.com/acme/anatine.git"));
 }
 
 #[test]
@@ -662,10 +662,10 @@ fn clone_explicit_repos_under_foreign_owner_stays_unrestricted() {
     // Deliberately no `gh` stub: proves the explicit OWNER REPO ... form
     // stays exactly as unrestricted as it was before this AC.
 
-    let output = fixture.command(&["c", "govna", "anatine"]);
+    let output = fixture.command(&["c", "acme", "anatine"]);
     assert!(output.status.success(), "{}", stderr(&output));
     let text = stdout(&output);
-    assert!(text.contains("https://github.com/govna/anatine"));
+    assert!(text.contains("https://github.com/acme/anatine"));
     assert!(fixture.path.join("anatine/.git").is_dir());
 }
 
