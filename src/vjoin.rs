@@ -1,6 +1,7 @@
 //! Orientation-aware two-video concatenation through `ffmpeg`.
 
 use crate::color::ColorMode;
+use crate::help;
 use serde_json::Value;
 use std::ffi::OsString;
 use std::io::Write;
@@ -281,23 +282,25 @@ fn video_filter(index: usize, vertical: bool) -> String {
 
 fn write_usage(stdout: &mut impl Write, version: &str) {
     let color = ColorMode::detect_stdout();
-    let heading = |text: &str| color.paint("38;5;15", text);
-    let _ = writeln!(stdout, "{PROGRAM_NAME} v{version}");
-    let _ = writeln!(
+    let heading = |text: &str| help::heading(color, text);
+    let _ = write!(
         stdout,
-        "Join two videos into one normalized MP4 by driving ffmpeg.\n"
-    );
-    let _ = writeln!(stdout, "{}", heading("Overview"));
-    let _ = writeln!(
-        stdout,
-        "  vjoin concatenates INPUT1 followed by INPUT2. Vertical clips receive a"
-    );
-    let _ = writeln!(
-        stdout,
-        "  blurred background; horizontal and square clips receive black padding.\n"
+        "{}",
+        help::header(
+            color,
+            PROGRAM_NAME,
+            version,
+            "Join two videos into one normalized MP4 by driving ffmpeg"
+        )
     );
     let _ = writeln!(stdout, "{}", heading("Usage"));
     let _ = writeln!(stdout, "  vjoin INPUT1 INPUT2\n");
+    let _ = writeln!(stdout, "{}", heading("Options"));
+    let _ = writeln!(stdout, "  -v, --version          Print version and exit");
+    let _ = writeln!(
+        stdout,
+        "  -h, -?, --help         Show this help message and exit\n"
+    );
     let _ = writeln!(stdout, "{}", heading("Processing"));
     let _ = writeln!(
         stdout,
@@ -305,26 +308,7 @@ fn write_usage(stdout: &mut impl Write, version: &str) {
     );
     let _ = writeln!(
         stdout,
-        "  resampled to 48000 Hz. Output uses H.264 CRF 18 and AAC at 192k.\n"
-    );
-    let _ = writeln!(stdout, "{}", heading("Options"));
-    let _ = writeln!(stdout, "  -v, --version          Print version and exit");
-    let _ = writeln!(
-        stdout,
-        "  -h, -?, --help         Show this help message and exit\n"
-    );
-    let _ = writeln!(stdout, "{}", heading("Notes"));
-    let _ = writeln!(
-        stdout,
-        "  Writes merged.mp4 in the current directory and refuses to overwrite it."
-    );
-    let _ = writeln!(
-        stdout,
-        "  Each input must contain at least one video and one audio stream."
-    );
-    let _ = writeln!(
-        stdout,
-        "  Requires ffmpeg and ffprobe on PATH (brew install ffmpeg)."
+        "  resampled to 48000 Hz. Output uses H.264 CRF 18 and AAC at 192k."
     );
 }
 

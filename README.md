@@ -146,7 +146,7 @@ Azure provider endpoints during an operator-requested live command.
 ### bak
 
 ```text
-bak v2.0.0
+bak v2.1.0
 Usage: bak <file|directory>
 ```
 
@@ -156,12 +156,14 @@ and falls back to the UTC calendar date when that command is unavailable.
 Existing destinations receive alphabetic suffixes (`a`, `b`, …, `z`, `aa`, …).
 Files are created exclusively, directory trees retain their source modes where
 supported, and failures report `backup failed:` without overwriting an
-existing destination.
+existing destination. A lone `-h`, `-?`, or `--help` prints help, so back up a
+file with one of those names by its path: `bak ./-h`, `bak './-?'`, or
+`bak ./--help`.
 
 ### brew-update
 
 ```text
-brew-update v1.3.5
+brew-update v1.4.0
 Update, upgrade, and clean up Homebrew packages.
 ```
 
@@ -171,16 +173,16 @@ and available on `PATH`. It runs these operations in order: `brew update`,
 `brew cleanup -s`. Casks are read from `brew list --cask`; blank lines and
 surrounding whitespace are ignored.
 
-The exact terminal arguments `-v` and `--version` print the version without
-running Homebrew. All other arguments are accepted for compatibility and do
-not change the workflow. If Homebrew is missing or a command fails, the
+The exact terminal arguments `-v` and `--version` print the version, and `-h`,
+`-?`, and `--help` print help, without running Homebrew. All other arguments
+are accepted for compatibility and do not change the workflow. If Homebrew is missing or a command fails, the
 diagnostic identifies the operation and advises verifying Homebrew and `PATH`
 before retrying.
 
 ### cash5
 
 ```text
-cash5 v2.0.1
+cash5 v2.0.2
 NJ Cash 5 daily numbers recommender
 ```
 
@@ -211,7 +213,7 @@ as an inline image via iTerm2's escape-sequence protocol.
 ### certgen
 
 ```text
-certgen v2.0.0
+certgen v2.1.0
 Usage: certgen <common-name>
 ```
 
@@ -224,7 +226,7 @@ the confirmation prompt; any other response aborts with status 1.
 ### certls
 
 ```text
-certls v2.0.0
+certls v2.1.0
 Usage: certls FQDN[:PORT]
 ```
 
@@ -238,7 +240,7 @@ validity window and DNS SANs. It reports the negotiated protocol with the
 ### days
 
 ```text
-days v1.1.0
+days v1.1.1
 ```
 
 `days` accepts `YYYY-MM-DD` and case-insensitive `YYYY-MMM-DD` dates, signed
@@ -252,7 +254,7 @@ only the one-line version.
 ### decolor
 
 ```text
-decolor v1.1.1
+decolor v1.1.2
 ```
 
 `decolor` removes CSI SGR sequences (`ESC[...m`) from a named file or piped
@@ -264,7 +266,7 @@ stdin-read diagnostics are non-fatal, matching the Go utility.
 ### dl
 
 ```text
-dl v2.0.0
+dl v2.0.1
 ```
 
 `dl` downloads a video with `yt-dlp` to `FILENAME URL`, appending `.mp4` when
@@ -280,8 +282,10 @@ terminal-color detection instead of the Go original's hardcoded ANSI codes.
 ### dos2unix
 
 ```text
-dos2unix v1.4.0
-Preview or convert CRLF line endings — https://github.com/queone/rkit
+dos2unix v1.4.1
+Preview or convert CRLF line endings
+github.com/queone/rkit
+
 Usage
   dos2unix [options] [--] FILE
 
@@ -329,12 +333,15 @@ invalid arguments. The repository Cargo version is maintained separately.
 ### fr
 
 ```text
-fr v2.0.0
+fr v2.1.0
 Usage:
   fr <REGEX>                -> search-only mode
   fr <FROM> <TO>            -> show-only mode
   fr <FROM> <TO> -f         -> replace-and-write mode
 ```
+
+A lone `-h`, `-?`, or `--help` prints help, so `fr` cannot search for those
+exact strings alone.
 
 `fr` walks the current directory tree, skipping hidden directories (names
 starting with `.`) without descending into them, and considers every regular
@@ -350,8 +357,10 @@ yellow when color is enabled.
 ### jy
 
 ```text
-jy v2.0.0
-JSON / YAML converter — https://github.com/queone/rkit
+jy v2.0.1
+JSON / YAML converter
+github.com/queone/rkit
+
 Usage
   jy [options] [file]
 ```
@@ -370,7 +379,7 @@ filter. YAML comments pass through uncolored: the underlying scanner
 ### mdview
 
 ```text
-mdview v2.0.0
+mdview v2.0.1
 Usage
   mdview [-o FILE] FILE
 ```
@@ -395,7 +404,7 @@ only; Windows is out of scope, matching `jy`.
 ### pgen
 
 ```text
-pgen v1.2.3
+pgen v1.2.4
 ```
 
 `pgen` prints three passwords: an underscore-joined diceware phrase (default
@@ -413,7 +422,7 @@ extra operands are ignored and fall back to the 3-word default.
 ### pman
 
 ```text
-pman v2.0.1
+pman v2.0.2
 ```
 
 `pman` calls Microsoft Graph or Azure Resource Manager with a bearer token
@@ -429,8 +438,8 @@ OpenSSL dependency for TLS; no new dependency was added.
 ### repoctl
 
 ```text
-repoctl v0.4.0
-Control a collection of local Git repositories.
+repoctl v0.5.0
+Control a collection of local Git repositories
 ```
 
 `repoctl` discovers immediate, non-hidden subdirectories containing a `.git`
@@ -444,6 +453,8 @@ repoctl c, clone OWNER REPO ...     Clone selected owner repositories
 repoctl c, clone OWNER/REPO         Clone one repository directly
 repoctl l, list                     List repositories in scope
 repoctl b, build [REPO ...]         Run ./build.sh in repositories
+repoctl help                        Print help
+repoctl version                     Print the version
 ```
 
 `status` and `pull` print one completed, unheaded result row per applicable
@@ -491,9 +502,9 @@ Scoped forms (`clone NAME`, `list`) require both Git and GitHub CLI;
 ### retotal
 
 ```text
-retotal v2.0.0
+retotal v2.1.0
 retotal FILE
-retotal -h | --help
+retotal -h | -? | --help
 ```
 
 `retotal` reads CSV or space-aligned financial data (columns: TYPE,
@@ -505,13 +516,15 @@ refusing to run at all — and leaving the file untouched — if the signature
 line is missing or altered. CSV headers are matched case-insensitively;
 aligned-input headers are matched case-sensitively (a real asymmetry, not
 a bug). Values under 1,000 are left as-is; larger values get thousand
-separators. `-h`/`--help`, no arguments, or more than one argument all
-print the usage screen and exit 0.
+separators. `-h`, `-?`, `--help`, no arguments, or more than one argument
+all print the usage screen and exit 0. A lone `-?` no longer reads a file
+named `-?`; use `retotal './-?'` for one, with the quotes so the shell does
+not expand `?`.
 
 ### rn
 
 ```text
-rn v1.5.0
+rn v1.5.1
 Bulk file re-namer
 Usage: rn "OldString" "NewString" [-f]
 ```
@@ -524,7 +537,7 @@ with `-f` it performs native filesystem renames. A third operand other than
 ### rncap
 
 ```text
-rncap v2.0.0
+rncap v2.1.0
 ```
 
 `rncap` asks for confirmation before renaming every current-directory entry, including directories and symlinks. It title-cases Unicode letter/digit words across punctuation. Existing destinations are reported on standard error and skipped, while other rename errors are reported and processing continues.
@@ -532,7 +545,7 @@ rncap v2.0.0
 ### rnlower
 
 ```text
-rnlower v2.0.0
+rnlower v2.1.0
 ```
 
 `rnlower` asks for confirmation before renaming every current-directory entry, including directories and symlinks. It applies Unicode lowercase conversion. Existing destinations are reported on standard error and skipped, while other rename errors are reported and processing continues.
@@ -540,12 +553,12 @@ rnlower v2.0.0
 ### sms
 
 ```text
-sms v2.0.1
-SMS CLI utility 2.0.1
-sms <CellPhoneNum> <Message>
-sms -v | --version
-sms -y Create skeleton ~/.config/sms/config.ini file
-Visit https://textbelt.com for more info.
+sms v2.0.2
+SMS CLI utility
+github.com/queone/rkit
+
+Usage
+  sms <CellPhoneNum> <Message>
 ```
 
 `sms` sends a text message through the https://textbelt.com API using a
@@ -562,14 +575,15 @@ dependency was added.
 ### swatch
 
 ```text
-swatch v1.0.0
+swatch v1.1.0
 Xterm palette and rkit ramp inspector
 ```
 
 `swatch` prints the complete xterm 256-color palette and eleven rkit-owned
 11-step ramp tables. Its primary subcommands and full-word aliases are
 `p, palette` for the complete palette, `g, grid` for a bordered foreground
-grid, and `b, backgrounds` for background-ramp swatch rows. An omitted or
+grid, and `b, backgrounds` for background-ramp swatch rows; `help` and
+`version` print the help and the version. An omitted or
 empty sample token defaults to `TOKEN`.
 
 Use `g -r`/`g --reverse` to render ramp colors as cell backgrounds and add
@@ -591,8 +605,10 @@ swatch b --foreground 15 LABEL
 ### tree
 
 ```text
-tree v1.4.0
-Directory tree printer — https://github.com/queone/rkit
+tree v1.4.1
+Directory tree printer
+github.com/queone/rkit
+
 Usage
   tree [options] [directory]
 
@@ -636,16 +652,17 @@ tree -- -directory
 ### vdrop
 
 ```text
-vdrop v0.3.0
+vdrop v0.3.1
 Usage: vdrop START [END] [-a] <input>
 ```
 
-`vdrop` removes a section and joins the remaining parts. Timestamps accept `MM:SS`, whole seconds, and `HH:MM:SS` for sources longer than one hour; `END` may be omitted or set to `end`. Outputs are named beside the input with `_` inserted before trailing digits, and existing outputs are never overwritten. The default path stream-copies at keyframes; `-a, --accurate` re-encodes for frame accuracy. `-x` or `--crossfade[=SECS]` dissolves an interior join, defaulting to 0.5 seconds. It requires `ffmpeg` and `ffprobe` on `PATH` and prints an input/output summary after success.
+`vdrop` removes a section and joins the remaining parts. It is the
+counterpart of `vkeep`, which keeps the section instead. Timestamps accept `MM:SS`, whole seconds, and `HH:MM:SS` for sources longer than one hour; `END` may be omitted or set to `end`. Outputs are named beside the input with `_` inserted before trailing digits, and existing outputs are never overwritten. The default path stream-copies at keyframes; `-a, --accurate` re-encodes for frame accuracy. `-x` or `--crossfade[=SECS]` dissolves an interior join, defaulting to 0.5 seconds. It requires `ffmpeg` and `ffprobe` on `PATH` and prints an input/output summary after success.
 
 ### vjoin
 
 ```text
-vjoin v0.1.0
+vjoin v0.1.1
 Usage: vjoin INPUT1 INPUT2
 ```
 
@@ -659,16 +676,17 @@ when classifying orientation. It requires `ffmpeg` and `ffprobe` on `PATH`.
 ### vkeep
 
 ```text
-vkeep v0.3.0
+vkeep v0.3.1
 Usage: vkeep START [END] [-a] <input>
 ```
 
-`vkeep` extracts a section. Timestamps accept `MM:SS`, whole seconds, and `HH:MM:SS` for sources longer than one hour; `END` may be omitted or set to `end`. Outputs are named beside the input with `_` inserted before trailing digits, and existing outputs are never overwritten. The default path stream-copies at keyframes; `-a, --accurate` re-encodes for frame accuracy. It requires `ffmpeg` and `ffprobe` on `PATH` and prints an input/output summary after success.
+`vkeep` extracts a section. It is the counterpart of `vdrop`, which removes
+the section and joins the rest instead. Timestamps accept `MM:SS`, whole seconds, and `HH:MM:SS` for sources longer than one hour; `END` may be omitted or set to `end`. Outputs are named beside the input with `_` inserted before trailing digits, and existing outputs are never overwritten. The default path stream-copies at keyframes; `-a, --accurate` re-encodes for frame accuracy. It requires `ffmpeg` and `ffprobe` on `PATH` and prints an input/output summary after success.
 
 ### web
 
 ```text
-web v2.0.0
+web v2.0.1
 Usage
   web [options] [query]
 ```

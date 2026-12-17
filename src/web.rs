@@ -9,6 +9,8 @@
 //! to the numbered-list default instead, since an interactive picker
 //! can't run there regardless of crate choice.
 
+use crate::color::ColorMode;
+use crate::help;
 use crate::mdview::BrowserOpener;
 use crate::pman::{HttpRequest, HttpResponse, HttpTransport};
 use nucleo_picker::{Picker, Render};
@@ -487,32 +489,34 @@ fn next_value(args: &[String], index: &mut usize, flag: &str) -> Result<String, 
 }
 
 fn usage_text(version: &str) -> String {
+    let color = ColorMode::detect_stdout();
     format!(
-        "{PROGRAM_NAME} v{version}\n\
-DuckDuckGo search utility\n\
+        "{}{}\n\
+\x20 {PROGRAM_NAME} [options] [query]\n\
 \n\
-Usage\n\
-  {PROGRAM_NAME} [options] [query]\n\
+\x20 With no -j/--open, opens an interactive fuzzy-finder result picker when\n\
+\x20 stdout is a terminal (Enter opens the selected result, Esc cancels).\n\
+\x20 Falls back to a numbered list when stdout is not a terminal.\n\
 \n\
-  With no -j/--open, opens an interactive fuzzy-finder result picker when\n\
-  stdout is a terminal (Enter opens the selected result, Esc cancels).\n\
-  Falls back to a numbered list when stdout is not a terminal.\n\
+{}\n\
+\x20 -j, --json         Output results in JSON format\n\
+\x20 -t, --timeout      Timeout in seconds (default: 5)\n\
+\x20 -u, --user-agent   Custom User-Agent header\n\
+\x20 -r, --referrer     Custom Referrer header\n\
+\x20 -b, --browser      Browser command to open URLs\n\
+\x20 --open N           Open the Nth result (1-based) instead of the picker\n\
+\x20 -v, --version      Show version and exit\n\
+\x20 -h, -?, --help     Show this help message and exit\n\
 \n\
-Options\n\
-  -j, --json         Output results in JSON format\n\
-  -t, --timeout      Timeout in seconds (default: 5)\n\
-  -u, --user-agent   Custom User-Agent header\n\
-  -r, --referrer     Custom Referrer header\n\
-  -b, --browser      Browser command to open URLs\n\
-  --open N           Open the Nth result (1-based) instead of the picker\n\
-  -v, --version      Show version and exit\n\
-  -h, -?, --help     Show this help message and exit\n\
-\n\
-Examples\n\
-  {PROGRAM_NAME} golang\n\
-  {PROGRAM_NAME} -j golang\n\
-  {PROGRAM_NAME} --open 1 golang\n\
-  {PROGRAM_NAME} -t 10 -b firefox golang\n"
+{}\n\
+\x20 {PROGRAM_NAME} golang\n\
+\x20 {PROGRAM_NAME} -j golang\n\
+\x20 {PROGRAM_NAME} --open 1 golang\n\
+\x20 {PROGRAM_NAME} -t 10 -b firefox golang\n",
+        help::header(color, PROGRAM_NAME, version, "DuckDuckGo search utility"),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
+        help::heading(color, "Examples"),
     )
 }
 

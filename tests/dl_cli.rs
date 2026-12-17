@@ -46,7 +46,7 @@ fn version_works_without_yt_dlp_installed() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"dl v2.0.0\n");
+    assert_eq!(output.stdout, b"dl v2.0.1\n");
     assert!(output.stderr.is_empty());
 }
 
@@ -73,7 +73,7 @@ fn help_works_without_yt_dlp_installed() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert!(String::from_utf8_lossy(&output.stdout).contains("Usage: dl"));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("Usage\n  dl [OPTIONS]"));
 }
 
 #[test]
@@ -84,7 +84,7 @@ fn wrong_argument_count_prints_usage_without_yt_dlp() {
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&output.stdout).contains("Usage: dl"));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("Usage\n  dl [OPTIONS]"));
 }
 
 #[test]
@@ -192,7 +192,7 @@ fn update_flow_prints_versions_after_stub_upgrade() {
         String::from_utf8_lossy(&output.stderr)
     );
     let text = String::from_utf8_lossy(&output.stdout);
-    assert!(text.contains("dl v2.0.0"));
+    assert!(text.contains("dl v2.0.1"));
     assert!(text.contains("yt-dlp 2099.01.01"));
     fs::remove_dir_all(directory).unwrap();
 }
@@ -213,7 +213,7 @@ fn update_flow_reports_missing_yt_dlp() {
 fn documentation_describes_downloader_behavior() {
     let readme = include_str!("../README.md");
     assert!(readme.contains("## dl"));
-    assert!(readme.contains("dl v2.0.0"));
+    assert!(readme.contains("dl v2.0.1"));
     assert!(readme.contains("yt-dlp"));
     let arch = include_str!("../arch.md");
     assert!(arch.contains("### dl"));

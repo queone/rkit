@@ -7,6 +7,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::color::ColorMode;
+use crate::help;
+
 const PROGRAM_NAME: &str = "bak";
 
 /// Runs `bak` and writes its process output to the supplied streams.
@@ -20,6 +23,10 @@ where
     let args: Vec<OsString> = args.into_iter().map(Into::into).collect();
     if args.len() == 1 && is_flag(&args[0], "-v", "--version") {
         let _ = writeln!(stdout, "{PROGRAM_NAME} v{version}");
+        return 0;
+    }
+    if args.len() == 1 && matches!(args[0].to_str(), Some("-h" | "-?" | "--help")) {
+        let _ = write!(stdout, "{}", help_text(ColorMode::detect_stdout(), version));
         return 0;
     }
     if args.len() != 1 {
@@ -44,6 +51,20 @@ where
         return 1;
     }
     0
+}
+
+fn help_text(color: ColorMode, version: &str) -> String {
+    format!(
+        "{}{}\n  {PROGRAM_NAME} <file|directory>\n\n  \
+Copies the file or directory beside itself, named with today's date.\n  \
+Use ./-h, './-?', or ./--help to back up a file with that name.\n\n\
+{}\n  \
+-v, --version   Print version and exit\n  \
+-h, -?, --help  Show this help message and exit\n",
+        help::header(color, PROGRAM_NAME, version, "Dated backup copier"),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
+    )
 }
 
 fn backup_source(source: &Path, date: &str) -> io::Result<PathBuf> {

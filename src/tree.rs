@@ -1,6 +1,7 @@
 //! Directory-tree rendering and command-line behavior for the `tree` binary.
 
 use crate::color::ColorMode;
+use crate::help;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io;
@@ -198,30 +199,28 @@ where
 
 fn help(color: ColorMode, version: &str) -> String {
     let name = color.paint(WHITE, PROGRAM_NAME);
-    let usage = color.paint(WHITE, "Usage");
-    let options = color.paint(WHITE, "Options");
-    let examples = color.paint(WHITE, "Examples");
+    let usage = help::heading(color, "Usage");
+    let options = help::heading(color, "Options");
+    let examples = help::heading(color, "Examples");
     format!(
-        "{name} v{}\n\
-Directory tree printer — https://github.com/queone/rkit\n\
-{usage}\n\
-  {name} [options] [directory]\n\
+        "{}{usage}\n\
+\x20 {name} [options] [directory]\n\
 \n\
-  Options can appear before or after directory operands. The last directory\n\
-  operand is used. Use -- before a directory whose name begins with a dash.\n\
+\x20 Options can appear before or after directory operands. The last directory\n\
+\x20 operand is used. Use -- before a directory whose name begins with a dash.\n\
 \n\
 {options}\n\
-  -f, --full-path  Show each file's path joined to the directory operand\n\
-  -v, --version    Print version and exit\n\
-  -h, -?, --help   Show this help message and exit\n\
-  --               End option parsing\n\
+\x20 -f, --full-path  Show each file's path joined to the directory operand\n\
+\x20 -v, --version    Print version and exit\n\
+\x20 -h, -?, --help   Show this help message and exit\n\
+\x20 --               End option parsing\n\
 \n\
 {examples}\n\
-  {name}\n\
-  {name} -f /path/to/directory\n\
-  {name} /path/to/directory --full-path\n\
-  {name} -- -directory\n",
-        version
+\x20 {name}\n\
+\x20 {name} -f /path/to/directory\n\
+\x20 {name} /path/to/directory --full-path\n\
+\x20 {name} -- -directory\n",
+        help::header(color, PROGRAM_NAME, version, "Directory tree printer")
     )
 }
 

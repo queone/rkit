@@ -20,7 +20,7 @@ fn version_is_terminal_and_exact() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"decolor v1.1.1\n");
+    assert_eq!(output.stdout, b"decolor v1.1.2\n");
     assert!(output.stderr.is_empty());
 }
 
@@ -63,7 +63,7 @@ fn decolorizes_piped_input_and_ignores_extra_operands() {
 fn documentation_describes_decolorizing_behavior() {
     let readme = include_str!("../README.md");
     assert!(readme.contains("## decolor"));
-    assert!(readme.contains("decolor v1.1.1"));
+    assert!(readme.contains("decolor v1.1.2"));
     assert!(readme.contains("CSI SGR sequences (`ESC[...m`)"));
     assert!(readme.contains("stdin-read diagnostics are non-fatal"));
     let arch = include_str!("../arch.md");

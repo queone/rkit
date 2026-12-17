@@ -2,7 +2,7 @@ use std::ffi::OsString;
 use std::io::{self, Write};
 use std::process::ExitCode;
 
-const PROGRAM_VERSION: &str = "1.4.0";
+const PROGRAM_VERSION: &str = "1.4.1";
 
 fn execute<I, S, W, E>(args: I, stdout: &mut W, stderr: &mut E) -> u8
 where

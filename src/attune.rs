@@ -6,6 +6,8 @@ pub mod model;
 pub mod reconcile;
 pub mod spec;
 
+use crate::color::ColorMode;
+use crate::help;
 use azure::AzureProvider;
 use config::Overrides;
 use reconcile::Provider;
@@ -41,9 +43,13 @@ where
         return 0;
     }
     if args.is_empty()
-        || (args.len() == 1 && matches!(args[0].to_str(), Some("-h" | "--help" | "h" | "help")))
+        || (args.len() == 1
+            && matches!(
+                args[0].to_str(),
+                Some("-h" | "-?" | "--help" | "h" | "help")
+            ))
     {
-        let _ = write!(stdout, "{}", usage());
+        let _ = write!(stdout, "{}", usage(version));
         return 0;
     }
     let command = match args[0].to_str() {
@@ -249,8 +255,45 @@ fn bool_value(value: Option<&str>) -> Result<bool, String> {
     }
 }
 
-fn usage() -> &'static str {
-    "attune — reconcile provider state with neutral YAML specs.\n\nUsage:\n  attune (p|plan) [flags]\n  attune (a|apply) [flags]\n  attune (c|validate) [flags]\n  attune (v|version)\n  attune (h|help)\n\nFlags:\n  -s, --specs PATH\n  -P, --provider NAME\n  -g, --resource-group NAME\n  -S, --subscription ID\n  -k, --kind KIND\n  -r, --prune[=BOOL]\n  -I, --prune-identities[=BOOL]\n  -R, --prune-roles[=BOOL]\n  -G, --prune-resource-groups[=BOOL]\n  -d, --diagnostic\n\nLive commands require an authenticated Azure CLI (`az login`).\n"
+fn usage(version: &str) -> String {
+    let color = ColorMode::detect_stdout();
+    format!(
+        "{}{}\n\
+\x20 attune <command> [options]\n\
+\n\
+\x20 Live commands require an authenticated Azure CLI (`az login`).\n\
+\n\
+{}\n\
+\x20 c, validate  Read and check the YAML specs offline; changes no files\n\
+\x20 p, plan      Read the specs and live Azure state, and print the changes; changes nothing\n\
+\x20 a, apply     Read the specs and live Azure state, then create, update, and prune\n\
+\x20              Azure resources; writes no local files\n\
+\x20 v, version   Print the version; changes no files\n\
+\x20 h, help      Print this help; changes no files\n\
+\n\
+{}\n\
+\x20 -s, --specs PATH\n\
+\x20 -P, --provider NAME\n\
+\x20 -g, --resource-group NAME\n\
+\x20 -S, --subscription ID\n\
+\x20 -k, --kind KIND\n\
+\x20 -r, --prune[=BOOL]\n\
+\x20 -I, --prune-identities[=BOOL]\n\
+\x20 -R, --prune-roles[=BOOL]\n\
+\x20 -G, --prune-resource-groups[=BOOL]\n\
+\x20 -d, --diagnostic\n\
+\x20 -v, --version   Print version and exit\n\
+\x20 -h, -?, --help  Show this help message and exit\n",
+        help::header(
+            color,
+            "attune",
+            version,
+            "Reconcile provider state with neutral YAML specs"
+        ),
+        help::heading(color, "Usage"),
+        help::heading(color, "Commands"),
+        help::heading(color, "Options"),
+    )
 }
 
 #[cfg(test)]

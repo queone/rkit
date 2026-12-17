@@ -7,7 +7,7 @@ fn version_is_exact_and_terminal() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"vkeep v0.3.0\n");
+    assert_eq!(output.stdout, b"vkeep v0.3.1\n");
     assert!(output.stderr.is_empty());
 }
 

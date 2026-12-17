@@ -6,6 +6,9 @@ use openssl::x509::X509;
 use std::io::Write;
 use std::net::TcpStream;
 
+use crate::color::ColorMode;
+use crate::help;
+
 const PROGRAM_NAME: &str = "certls";
 
 /// Run certls using the platform's trusted certificate paths.
@@ -16,6 +19,11 @@ where
     W: Write,
     E: Write,
 {
+    let args: Vec<String> = args.into_iter().map(Into::into).collect();
+    if is_help_request(&args) {
+        let _ = write!(stdout, "{}", help_text(ColorMode::detect_stdout(), version));
+        return 0;
+    }
     let connector = match crate::tls::connector() {
         Ok(connector) => connector,
         Err(error) => return fail(stderr, "configure TLS trust", error),
@@ -40,6 +48,10 @@ where
     let args: Vec<String> = args.into_iter().map(Into::into).collect();
     if args.len() == 1 && matches!(args[0].as_str(), "-v" | "--version") {
         let _ = writeln!(stdout, "{PROGRAM_NAME} v{version}");
+        return 0;
+    }
+    if is_help_request(&args) {
+        let _ = write!(stdout, "{}", help_text(ColorMode::detect_stdout(), version));
         return 0;
     }
     if args.len() != 1 {
@@ -91,6 +103,28 @@ fn parse_target(target: &str) -> Option<(String, String)> {
         return Some((host.to_string(), port.to_string()));
     }
     Some((target.to_string(), "443".to_string()))
+}
+
+fn is_help_request(args: &[String]) -> bool {
+    args.len() == 1 && matches!(args[0].as_str(), "-h" | "-?" | "--help")
+}
+
+fn help_text(color: ColorMode, version: &str) -> String {
+    format!(
+        "{}{}\n  {PROGRAM_NAME} FQDN[:PORT]\n\n  \
+Connects with verified TLS and prints the server certificate details.\n  \
+PORT defaults to 443.\n\n\
+{}\n  \
+-v, --version   Print version and exit\n  \
+-h, -?, --help  Show this help message and exit\n\n\
+{}\n  \
+{PROGRAM_NAME} microsoft.com     Uses 443 by default\n  \
+{PROGRAM_NAME} mysite.com:1473   Uses port 1473\n",
+        help::header(color, PROGRAM_NAME, version, "TLS certificate inspector"),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
+        help::heading(color, "Examples"),
+    )
 }
 
 fn usage(stdout: &mut impl Write) {

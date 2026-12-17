@@ -1,6 +1,7 @@
 //! Calendar-day calculations and command-line behavior for `days`.
 
 use crate::color::ColorMode;
+use crate::help;
 use std::ffi::OsString;
 use std::io::{self, Write};
 use std::process::Command;
@@ -160,20 +161,21 @@ fn is_help_flag(value: &OsString) -> bool {
 
 fn help(color: ColorMode, version: &str) -> String {
     let name = color.paint(WHITE, PROGRAM_NAME);
-    let overview = color.paint(WHITE, "Overview");
     format!(
-        "{name} v{version}\n\
-Calendar days calculator — https://github.com/queone/rkit\n\
-{overview}\n\
-  This utility works with calendar dates expressed as YYYY-MM-DD (or the equivalent\n\
-  YYYY-MMM-DD format), and reports the relationship between today's date and the supplied\n\
-  argument(s). Supported invocations are:\n\
+        "{}{}\n\
+\x20 {name} -N                       Prints the calendar date N days ago (e.g. -11).\n\
+\x20 {name} +N                       Prints the calendar date N days in the future (e.g. +6 or just 6).\n\
+\x20 {name} YYYY-MM-DD               Prints the number of days between today and the given date.\n\
+\x20 {name} YYYY-MM-DD YYYY-MM-DD    Prints the number of days between the two supplied dates.\n\
 \n\
-    days -v, --version            Prints the version and exits.\n\
-    days -N                       Prints the calendar date N days ago (e.g. -11).\n\
-    days +N                       Prints the calendar date N days in the future (e.g. +6 or just 6).\n\
-    days YYYY-MM-DD               Prints the number of days between today and the given date.\n\
-    days YYYY-MM-DD YYYY-MM-DD    Prints the number of days between the two supplied dates.\n"
+\x20 Dates are YYYY-MM-DD or YYYY-MMM-DD.\n\
+\n\
+{}\n\
+\x20 -v, --version   Print version and exit\n\
+\x20 -h, -?, --help  Show this help message and exit\n",
+        help::header(color, PROGRAM_NAME, version, "Calendar days calculator"),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
     )
 }
 

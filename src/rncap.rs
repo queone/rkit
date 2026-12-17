@@ -4,6 +4,9 @@ use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io::{BufRead, Write};
 
+use crate::color::ColorMode;
+use crate::help;
+
 const PROGRAM_NAME: &str = "rncap";
 
 /// Run rncap with injectable streams.
@@ -24,6 +27,10 @@ where
     let args: Vec<OsString> = args.into_iter().map(Into::into).collect();
     if args.len() == 1 && matches!(args[0].to_str(), Some("-v" | "--version")) {
         let _ = writeln!(stdout, "{PROGRAM_NAME} v{version}");
+        return 0;
+    }
+    if args.len() == 1 && matches!(args[0].to_str(), Some("-h" | "-?" | "--help")) {
+        let _ = write!(stdout, "{}", help_text(ColorMode::detect_stdout(), version));
         return 0;
     }
 
@@ -98,6 +105,25 @@ fn display(name: &OsStr) -> String {
     name.to_string_lossy().into_owned()
 }
 
+fn help_text(color: ColorMode, version: &str) -> String {
+    format!(
+        "{}{}\n  {PROGRAM_NAME}\n\n  \
+Asks for confirmation, then renames every entry in the current folder to\n  \
+title case. It skips a name that already exists.\n\n\
+{}\n  \
+-v, --version   Print version and exit\n  \
+-h, -?, --help  Show this help message and exit\n",
+        help::header(
+            color,
+            PROGRAM_NAME,
+            version,
+            "Title-case renamer for every entry in the current folder"
+        ),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
+    )
+}
+
 fn fail(stderr: &mut impl Write, operation: &str, error: String) -> u8 {
     let _ = writeln!(stderr, "error: {operation}: {error}");
     1
@@ -150,6 +176,26 @@ mod tests {
                 .bytes
                 .starts_with(b"Capitalize every file in CWD? Y/N ")
         );
+    }
+
+    #[test]
+    fn help_forms_print_help_without_prompting() {
+        for flag in ["-h", "-?", "--help"] {
+            // "N" keeps a regression from renaming anything if it prompts.
+            let mut input = Cursor::new(b"N\n".to_vec());
+            let mut stdout = Vec::new();
+            let mut stderr = Vec::new();
+            assert_eq!(
+                run([flag], "2.1.0", &mut input, &mut stdout, &mut stderr),
+                0
+            );
+            // Help colors itself when the test runs in a terminal.
+            let text = String::from_utf8(crate::decolor::clear_sgr(&stdout)).unwrap();
+            assert!(text.starts_with("rncap v2.1.0\n"), "{flag}: {text}");
+            assert!(!text.contains("Y/N"), "{flag}");
+            assert_eq!(input.position(), 0, "{flag} read the confirmation");
+            assert!(stderr.is_empty());
+        }
     }
 
     #[test]

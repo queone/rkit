@@ -23,7 +23,7 @@ fn version_is_terminal_and_exact() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"mdview v2.0.0\n");
+    assert_eq!(output.stdout, b"mdview v2.0.1\n");
     assert!(output.stderr.is_empty());
 }
 
@@ -124,7 +124,7 @@ fn unknown_flag_is_rejected() {
 fn documentation_describes_mdview_behavior() {
     let readme = include_str!("../README.md");
     assert!(readme.contains("## mdview"));
-    assert!(readme.contains("mdview v2.0.0"));
+    assert!(readme.contains("mdview v2.0.1"));
     let arch = include_str!("../arch.md");
     assert!(arch.contains("### mdview"));
 }

@@ -1,7 +1,7 @@
 use std::io::{self, Write};
 use std::process::ExitCode;
 
-const PROGRAM_VERSION: &str = "1.4.0";
+const PROGRAM_VERSION: &str = "1.4.1";
 
 fn main() -> ExitCode {
     match rkit::tree::run(std::env::args_os().skip(1), PROGRAM_VERSION) {

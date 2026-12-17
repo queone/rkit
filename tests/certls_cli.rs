@@ -17,7 +17,7 @@ fn version_and_argument_validation_are_terminal() {
         .output()
         .unwrap();
     assert!(version.status.success());
-    assert_eq!(version.stdout, b"certls v2.0.0\n");
+    assert_eq!(version.stdout, b"certls v2.1.0\n");
     let invalid = Command::new(env!("CARGO_BIN_EXE_certls"))
         .arg("a:b:c")
         .output()

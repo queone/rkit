@@ -12,7 +12,7 @@ fn run(args: &[&str]) -> std::process::Output {
 fn version_is_terminal_and_exact() {
     let output = run(&["--version"]);
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"swatch v1.0.0\n");
+    assert_eq!(output.stdout, b"swatch v1.1.0\n");
     assert!(output.stderr.is_empty());
 }
 

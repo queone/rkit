@@ -48,8 +48,10 @@ fn help_reports_utility_version_and_usage_on_stdout() {
     assert!(output.status.success());
     assert!(stderr(&output).is_empty());
     let text = stdout(&output);
-    assert!(text.starts_with("tree v1.4.0\n"));
-    assert!(text.contains("https://github.com/queone/rkit"));
+    assert!(text.starts_with("tree v1.4.1\n"));
+    assert!(
+        text.starts_with("tree v1.4.1\nDirectory tree printer\ngithub.com/queone/rkit\n\nUsage\n")
+    );
     assert!(text.contains("-f, --full-path"));
     assert!(text.contains("--               End option parsing"));
 }
@@ -58,7 +60,7 @@ fn help_reports_utility_version_and_usage_on_stdout() {
 fn version_reports_utility_version_on_stdout() {
     let output = run(["root", "--version", "--bad"]);
     assert!(output.status.success());
-    assert_eq!(stdout(&output), "tree v1.4.0\n");
+    assert_eq!(stdout(&output), "tree v1.4.1\n");
     assert!(stderr(&output).is_empty());
 }
 

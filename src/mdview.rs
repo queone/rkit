@@ -2,6 +2,8 @@
 //! preprocessing, HTML document assembly, and file/browser output behavior
 //! for the `mdview` utility.
 
+use crate::color::ColorMode;
+use crate::help;
 use comrak::Options;
 use std::ffi::OsString;
 use std::fs;
@@ -254,17 +256,23 @@ fn parse_args(args: &[OsString]) -> Result<ParsedArgs, String> {
 }
 
 fn usage_text(version: &str) -> String {
+    let color = ColorMode::detect_stdout();
     format!(
-        "{PROGRAM_NAME} v{version}\n\
-View GitHub Flavored Markdown in a browser or write it as HTML.\n\
+        "{}{}\n\
+\x20 {PROGRAM_NAME} [-o FILE] FILE\n\
 \n\
-Usage\n\
-  {PROGRAM_NAME} [-o FILE] FILE\n\
-\n\
-Options\n\
-  -o, --output FILE  write HTML to FILE without opening a browser\n\
-  -v, --version      show this help message and exit\n\
-  -h, -?, --help     show this help message and exit\n"
+{}\n\
+\x20 -o, --output FILE  write HTML to FILE without opening a browser\n\
+\x20 -v, --version      print version and exit\n\
+\x20 -h, -?, --help     show this help message and exit\n",
+        help::header(
+            color,
+            PROGRAM_NAME,
+            version,
+            "View GitHub Flavored Markdown in a browser or write it as HTML"
+        ),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
     )
 }
 

@@ -96,8 +96,20 @@ fn version_forms_do_not_require_brew() {
             .output()
             .expect("run brew-update");
         assert!(output.status.success(), "{}", stderr(&output));
-        assert_eq!(stdout(&output), "brew-update v1.3.5\n");
+        assert_eq!(stdout(&output), "brew-update v1.4.0\n");
         assert!(output.stderr.is_empty());
+    }
+}
+
+#[test]
+fn help_forms_print_help_without_running_brew() {
+    for flag in ["-h", "-?", "--help"] {
+        let fixture = Fixture::new("alpha\n");
+        let output = fixture.run(&[flag]);
+        assert!(output.status.success(), "{}", stderr(&output));
+        assert!(stdout(&output).starts_with("brew-update v1.4.0\n"));
+        assert!(output.stderr.is_empty());
+        assert!(fixture.calls().is_empty(), "{flag} ran brew");
     }
 }
 
@@ -117,7 +129,7 @@ fn workflow_batches_trimmed_casks_and_streams_child_output() {
         ]
     );
     let text = stdout(&output);
-    assert!(text.starts_with("brew-update 1.3.5\n\n==> brew update\n"));
+    assert!(text.starts_with("brew-update 1.4.0\n\n==> brew update\n"));
     assert!(text.contains("==> brew upgrade\n"));
     assert!(text.contains("==> brew upgrade alpha beta\n"));
     assert!(text.contains("==> brew cleanup -s\n"));
@@ -146,9 +158,9 @@ fn empty_cask_list_skips_cask_upgrade() {
 }
 
 #[test]
-fn only_exact_version_forms_bypass_workflow() {
+fn only_exact_version_and_help_forms_bypass_workflow() {
     for args in [
-        vec!["--help"],
+        vec!["--help", "extra"],
         vec!["unknown"],
         vec!["-v", "extra"],
         vec!["--version", "extra"],

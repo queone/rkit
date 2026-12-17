@@ -1,6 +1,7 @@
 //! Bulk filename replacement with dry-run and forced-rename modes.
 
 use crate::color::ColorMode;
+use crate::help;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io::Write;
@@ -12,7 +13,6 @@ const PROGRAM_NAME: &str = "rn";
 const YELLOW: &str = "38;5;226";
 const RED: &str = "38;5;124";
 const GREEN: &str = "38;5;46";
-const WHITE: &str = "38;5;15";
 
 /// Run rn with injectable output streams.
 pub fn run<I, S, W, E>(args: I, version: &str, stdout: &mut W, _stderr: &mut E) -> u8
@@ -110,13 +110,13 @@ where
 
 fn usage(stdout: &mut impl Write, version: &str) {
     let color = ColorMode::detect_stdout();
-    let name = color.paint(WHITE, PROGRAM_NAME);
-    let usage = color.paint(WHITE, "Usage");
-    let options = color.paint(WHITE, "Options");
-    let examples = color.paint(WHITE, "Examples");
+    let usage = help::heading(color, "Usage");
+    let options = help::heading(color, "Options");
+    let examples = help::heading(color, "Examples");
     let _ = write!(
         stdout,
-        "{name} v{version}\nBulk file re-namer — https://github.com/queone/utils/blob/main/cmd/rn/README.md\n\n{usage}\n  {PROGRAM_NAME} \"OldString\" \"NewString\" [-f]\n\n  Renames all files in the current directory by replacing occurrences of OldString\n  in filenames with NewString. If NewString is empty (\"\"), the OldString is removed.\n\n{options}\n  -f                     Perform actual renaming (required to make changes).\n  -v, --version          Print version and exit.\n  -?, --help, -h         Show this help message and exit.\n\n{examples}\n  {PROGRAM_NAME} \"_draft\" \"\"           Show files that would be renamed (dry run).\n  {PROGRAM_NAME} \"_draft\" \"\" -f       Actually rename files.\n  {PROGRAM_NAME} \"temp\" \"final\" -f     Replace one substring with another.\n  {PROGRAM_NAME} -v                   Print version.\n  {PROGRAM_NAME} -h                   Display this help message.\n"
+        "{}{usage}\n  {PROGRAM_NAME} \"OldString\" \"NewString\" [-f]\n\n  Renames all files in the current directory by replacing occurrences of OldString\n  in filenames with NewString. If NewString is empty (\"\"), the OldString is removed.\n\n{options}\n  -f                     Perform actual renaming (required to make changes).\n  -v, --version          Print version and exit.\n  -?, --help, -h         Show this help message and exit.\n\n{examples}\n  {PROGRAM_NAME} \"_draft\" \"\"           Show files that would be renamed (dry run).\n  {PROGRAM_NAME} \"_draft\" \"\" -f       Actually rename files.\n  {PROGRAM_NAME} \"temp\" \"final\" -f     Replace one substring with another.\n  {PROGRAM_NAME} -v                   Print version.\n  {PROGRAM_NAME} -h                   Display this help message.\n",
+        help::header(color, PROGRAM_NAME, version, "Bulk file re-namer")
     );
 }
 

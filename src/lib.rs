@@ -12,6 +12,7 @@ pub mod decolor;
 pub mod dl;
 pub mod dos2unix;
 pub mod fr;
+pub(crate) mod help;
 pub mod jy;
 pub mod mdview;
 pub mod pgen;

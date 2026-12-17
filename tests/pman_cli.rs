@@ -48,7 +48,7 @@ fn version_is_terminal_and_exact() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"pman v2.0.1\n");
+    assert_eq!(output.stdout, b"pman v2.0.2\n");
     assert!(output.stderr.is_empty());
 }
 
@@ -60,7 +60,7 @@ fn help_is_available_without_azm() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert!(String::from_utf8_lossy(&output.stdout).contains("Azure REST API Caller"));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("Azure REST API caller"));
 }
 
 #[test]
@@ -100,7 +100,7 @@ fn bad_argument_count_prints_usage_when_azm_present() {
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&output.stdout).contains("Usage Examples"));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("Examples\n  pman GET"));
     fs::remove_dir_all(directory).unwrap();
 }
 
@@ -115,7 +115,7 @@ fn unsupported_endpoint_prints_usage_via_cli() {
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&output.stdout).contains("Usage Examples"));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("Examples\n  pman GET"));
     fs::remove_dir_all(directory).unwrap();
 }
 
@@ -285,7 +285,7 @@ fn unsupported_endpoint_prints_usage() {
         &mut stderr,
     );
     assert_eq!(code, 1);
-    assert!(String::from_utf8_lossy(&stdout).contains("Usage Examples"));
+    assert!(String::from_utf8_lossy(&stdout).contains("Examples\n  pman GET"));
     assert!(tokens.flags.lock().unwrap().is_empty());
 }
 
@@ -532,7 +532,7 @@ fn tcp_transport_decodes_chunked_response_bodies() {
 fn documentation_describes_azure_caller_behavior() {
     let readme = include_str!("../README.md");
     assert!(readme.contains("## pman"));
-    assert!(readme.contains("pman v2.0.1"));
+    assert!(readme.contains("pman v2.0.2"));
     assert!(readme.contains("azm"));
     let arch = include_str!("../arch.md");
     assert!(arch.contains("### pman"));

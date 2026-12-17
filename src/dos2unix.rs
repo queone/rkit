@@ -1,6 +1,7 @@
 //! CRLF preview and conversion behavior for the `dos2unix` binary.
 
 use crate::color::ColorMode;
+use crate::help;
 use std::ffi::OsString;
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read, Seek, SeekFrom, Write};
@@ -268,21 +269,26 @@ where
 
 fn help(color: ColorMode, version: &str) -> String {
     let name = color.paint(WHITE, PROGRAM_NAME);
+    let usage = help::heading(color, "Usage");
+    let options = help::heading(color, "Options");
     format!(
-        "{name} v{}\n\
-Preview or convert CRLF line endings — https://github.com/queone/rkit\n\
-Usage\n\
-  {name} [options] [--] FILE\n\
+        "{}{usage}\n\
+\x20 {name} [options] [--] FILE\n\
 \n\
-  Preview FILE and display each CRLF pair as visible \\\\r\\\\n text.\n\
-  Use -- before a FILE whose name begins with a dash.\n\
+\x20 Preview FILE and display each CRLF pair as visible \\r\\n text.\n\
+\x20 Use -- before a FILE whose name begins with a dash.\n\
 \n\
-Options\n\
-  -f, --force    Convert CRLF pairs to LF in place\n\
-  -v, --version  Print version and exit\n\
-  -h, -?, --help Show this help message and exit\n\
-  --             End option parsing\n",
-        version
+{options}\n\
+\x20 -f, --force    Convert CRLF pairs to LF in place\n\
+\x20 -v, --version  Print version and exit\n\
+\x20 -h, -?, --help Show this help message and exit\n\
+\x20 --             End option parsing\n",
+        help::header(
+            color,
+            PROGRAM_NAME,
+            version,
+            "Preview or convert CRLF line endings"
+        )
     )
 }
 
@@ -445,7 +451,8 @@ mod tests {
         };
         let colored = run_with(["--help"], &files, ColorMode::new(true)).unwrap();
         let text = String::from_utf8(colored.stdout().to_vec()).unwrap();
-        assert_eq!(text.matches("\x1b[38;5;15mdos2unix\x1b[0m").count(), 2);
+        assert!(text.starts_with("\x1b[1;38;5;231mdos2unix\x1b[0m v"));
+        assert_eq!(text.matches("\x1b[38;5;15mdos2unix\x1b[0m").count(), 1);
 
         let plain = run_with(["--help"], &files, ColorMode::new(false)).unwrap();
         assert!(!plain.stdout().contains(&b'\x1b'));

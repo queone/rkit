@@ -14,6 +14,9 @@ use std::fs::{self, OpenOptions};
 use std::io::{BufRead, Write};
 use std::path::Path;
 
+use crate::color::ColorMode;
+use crate::help;
+
 const PROGRAM_NAME: &str = "certgen";
 
 /// Run certgen with injectable streams for deterministic tests.
@@ -34,6 +37,10 @@ where
     let args: Vec<String> = args.into_iter().map(Into::into).collect();
     if args.len() == 1 && matches!(args[0].as_str(), "-v" | "--version") {
         let _ = writeln!(stdout, "{PROGRAM_NAME} v{version}");
+        return 0;
+    }
+    if args.len() == 1 && matches!(args[0].as_str(), "-h" | "-?" | "--help") {
+        let _ = write!(stdout, "{}", help_text(ColorMode::detect_stdout(), version));
         return 0;
     }
     if args.len() != 1 || args[0].trim().is_empty() {
@@ -144,6 +151,25 @@ where
 
 fn usage(stdout: &mut impl Write) {
     let _ = writeln!(stdout, "Usage: {PROGRAM_NAME} <common-name>");
+}
+
+fn help_text(color: ColorMode, version: &str) -> String {
+    format!(
+        "{}{}\n  {PROGRAM_NAME} <common-name>\n\n  \
+Asks for confirmation, then writes <common-name>.key, <common-name>.csr,\n  \
+and <common-name>.crt in the current folder.\n\n\
+{}\n  \
+-v, --version   Print version and exit\n  \
+-h, -?, --help  Show this help message and exit\n",
+        help::header(
+            color,
+            PROGRAM_NAME,
+            version,
+            "Self-signed certificate, private key, and CSR generator"
+        ),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
+    )
 }
 
 fn fail(stderr: &mut impl Write, operation: &str, error: String) -> u8 {

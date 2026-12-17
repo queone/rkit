@@ -1,7 +1,7 @@
 use std::io;
 use std::process::ExitCode;
 
-const PROGRAM_VERSION: &str = "0.2.0";
+const PROGRAM_VERSION: &str = "0.3.0";
 
 fn main() -> ExitCode {
     let mut stdout = io::stdout();

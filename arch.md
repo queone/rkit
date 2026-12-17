@@ -126,6 +126,7 @@ delegated Git clone/pull and repository build operations.
 - `src/certgen.rs`: reusable `certgen` behavior
 - `src/certls.rs`: reusable `certls` behavior
 - `src/color.rs`: shared terminal color detection and rendering
+- `src/help.rs`: shared help header (name and version, description, repository URL) and section headings
 - `tests/tree_cli.rs`: end-to-end `tree` tests
 - `tests/dos2unix_cli.rs`: end-to-end `dos2unix` tests
 - `tests/repoctl_cli.rs`: end-to-end `repoctl` tests
@@ -335,6 +336,21 @@ delegated Git clone/pull and repository build operations.
 4. Select xterm black 16 or bright white 15 for automatic background contrast, or validate and apply a caller-selected foreground index.
 5. Preserve labels, borders, indices, tokens, and layout when color is disabled.
 6. Inject color mode internally for deterministic rendering tests while keeping process streams at the binary entrypoint.
+
+## Behavior
+
+### vkeep and vdrop
+
+- `vkeep 0 FILE` copies the whole file. `vdrop` has no whole-file form: dropping `0..end` would remove
+  everything, which `vdrop` refuses.
+- A `vdrop` crossfade (`-x`) overlaps SECS seconds, so the output is that much shorter than a hard cut.
+- Both require `ffmpeg` and `ffprobe` on `PATH` (`brew install ffmpeg`).
+
+### vjoin
+
+- `vjoin` writes `merged.mp4` in the current directory and refuses to overwrite it.
+- Each input must contain at least one video and one audio stream.
+- It requires `ffmpeg` and `ffprobe` on `PATH` (`brew install ffmpeg`).
 
 ## AC Lifecycle Control Flow
 

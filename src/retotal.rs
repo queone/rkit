@@ -2,6 +2,7 @@
 //! utility.
 
 use crate::color::{ColorMode, WHITE10};
+use crate::help;
 use regex::Regex;
 use std::ffi::OsString;
 use std::fs::{self, OpenOptions};
@@ -65,7 +66,7 @@ where
         return 0;
     }
 
-    if args.len() != 1 || args[0] == "-h" || args[0] == "--help" {
+    if args.len() != 1 || args[0] == "-h" || args[0] == "-?" || args[0] == "--help" {
         let _ = write!(stdout, "{}", usage_text(version, color));
         return 0;
     }
@@ -95,19 +96,25 @@ fn dispatch(path: &Path) -> Result<Option<String>, String> {
 
 fn usage_text(version: &str, color: ColorMode) -> String {
     let name = color.paint(WHITE10, PROGRAM_NAME);
-    let overview = color.paint(WHITE10, "Overview");
     format!(
-        "{name} v{version}\n\
-Financial TOTALS consolidator and re-tallier \u{2014} https://github.com/queone/rkit\n\
-{overview}\n\
-  retotal reads CSV or space-aligned financial data and writes an aligned summary with computed\n\
-  TOTALS, signed with a recalculation note; it then re-tallies that signed output file in place\n\
-  after you edit it. Supported invocations are:\n\
+        "{}{}\n\
+\x20 {name} FILE          Consolidate CSV/aligned input into <stem>.txt with computed TOTALS and a\n\
+\x20                       signature line; or, when FILE is already a signed retotal output file,\n\
+\x20                       recompute its TOTALS in place.\n\
 \n\
-    {name} -h, --help    Prints this information screen.\n\
-    {name} FILE          Consolidate CSV/aligned input into <stem>.txt with computed TOTALS and a\n\
-                          signature line; or, when FILE is already a signed retotal output file,\n\
-                          recompute its TOTALS in place.\n"
+\x20 Use './-?' for a file whose name is a help flag.\n\
+\n\
+{}\n\
+\x20 -v, --version   Print version and exit\n\
+\x20 -h, -?, --help  Show this help message and exit\n",
+        help::header(
+            color,
+            PROGRAM_NAME,
+            version,
+            "Financial TOTALS consolidator and re-tallier"
+        ),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
     )
 }
 

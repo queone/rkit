@@ -1,7 +1,7 @@
 use std::io::{self, Write};
 use std::process::ExitCode;
 
-const PROGRAM_VERSION: &str = "1.3.5";
+const PROGRAM_VERSION: &str = "1.4.0";
 
 fn main() -> ExitCode {
     match rkit::brew_update::run(std::env::args_os().skip(1), PROGRAM_VERSION) {

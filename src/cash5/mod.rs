@@ -21,6 +21,7 @@ use std::io::Write;
 use std::time::Duration;
 
 use crate::color::{BLUE7, ColorMode, GRAY5, GREEN3, RED3};
+use crate::help;
 use crate::pman::HttpTransport;
 
 const PROGRAM_NAME: &str = "cash5";
@@ -92,37 +93,44 @@ fn optional_positive_int(args: &[String], flag_index: usize) -> Option<i64> {
 }
 
 fn usage_text(version: &str) -> String {
+    let color = ColorMode::detect_stdout();
     format!(
-        "{PROGRAM_NAME} v{version}\n\
-NJ Cash 5 daily numbers recommender\n\
+        "{}{}\n\
+\x20 {PROGRAM_NAME} [options]\n\
 \n\
-Usage\n\
-  {PROGRAM_NAME} [options]\n\
+\x20 Running without switches will\n\
+\x20   1. Display the last 10 draws\n\
+\x20   2. Show current jackpot, last winning numbers, and closest matches\n\
+\x20   3. Recommend 5 sets of numbers based on statistics\n\
 \n\
-Options\n\
-  -f              Fetch new draws since last run (within last year)\n\
-  -a              Display all previous drawings\n\
-  -s              Show statistics about historical data\n\
-  -m [N]          Show closest-match analysis for last N drawings (default: 30)\n\
-  -o [N]          Show odds table for 1 to N combos played (default: 30)\n\
-  -d DATE         Show raw JSON for draws on DATE (format: 2026-02-06)\n\
-  -v, --version   Show version and exit\n\
-  -h, -?, --help  Show this help message and exit\n\
+\x20 {LOTTERY_WARNING}\n\
 \n\
-Running without switches will\n\
-  1. Display the last 10 draws\n\
-  2. Show current jackpot, last winning numbers, and closest matches\n\
-  3. Recommend 5 sets of numbers based on statistics\n\
+{}\n\
+\x20 -f              Fetch new draws since last run (within last year)\n\
+\x20 -a              Display all previous drawings\n\
+\x20 -s              Show statistics about historical data\n\
+\x20 -m [N]          Show closest-match analysis for last N drawings (default: 30)\n\
+\x20 -o [N]          Show odds table for 1 to N combos played (default: 30)\n\
+\x20 -d DATE         Show raw JSON for draws on DATE (format: 2026-02-06)\n\
+\x20 -v, --version   Show version and exit\n\
+\x20 -h, -?, --help  Show this help message and exit\n\
 \n\
-Examples\n\
-  {PROGRAM_NAME}\n\
-  {PROGRAM_NAME} -f\n\
-  {PROGRAM_NAME} -s\n\
-  {PROGRAM_NAME} -m 50\n\
-  {PROGRAM_NAME} -o 100\n\
-  {PROGRAM_NAME} -o\n\
-\n\
-{LOTTERY_WARNING}\n"
+{}\n\
+\x20 {PROGRAM_NAME}\n\
+\x20 {PROGRAM_NAME} -f\n\
+\x20 {PROGRAM_NAME} -s\n\
+\x20 {PROGRAM_NAME} -m 50\n\
+\x20 {PROGRAM_NAME} -o 100\n\
+\x20 {PROGRAM_NAME} -o\n",
+        help::header(
+            color,
+            PROGRAM_NAME,
+            version,
+            "NJ Cash 5 daily numbers recommender"
+        ),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
+        help::heading(color, "Examples"),
     )
 }
 

@@ -32,7 +32,7 @@ fn version_is_terminal_and_exact() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"jy v2.0.0\n");
+    assert_eq!(output.stdout, b"jy v2.0.1\n");
     assert!(output.stderr.is_empty());
 }
 
@@ -137,7 +137,7 @@ fn missing_file_reports_unusable() {
 fn documentation_describes_jy_behavior() {
     let readme = include_str!("../README.md");
     assert!(readme.contains("## jy"));
-    assert!(readme.contains("jy v2.0.0"));
+    assert!(readme.contains("jy v2.0.1"));
     let arch = include_str!("../arch.md");
     assert!(arch.contains("### jy"));
 }

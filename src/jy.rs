@@ -2,6 +2,7 @@
 //! `jy` utility.
 
 use crate::color::{BLUE5, ColorMode, GREEN5, MAGENTA5, WHITE5, WHITE10, YELLOW5};
+use crate::help;
 use serde_json::Value;
 use std::ffi::OsString;
 use std::fs;
@@ -115,31 +116,30 @@ fn is_flag(value: &OsString, short: &str, long: &str) -> bool {
 
 fn usage_text(version: &str, color: ColorMode) -> String {
     let name = color.paint(WHITE10, PROGRAM_NAME);
-    let usage = color.paint(WHITE10, "Usage");
-    let options = color.paint(WHITE10, "Options");
-    let examples = color.paint(WHITE10, "Examples");
+    let usage = help::heading(color, "Usage");
+    let options = help::heading(color, "Options");
+    let examples = help::heading(color, "Examples");
     format!(
-        "{name} v{version}\n\
-JSON / YAML converter \u{2014} https://github.com/queone/rkit\n\
-{usage}\n\
-  {name} [options] [file]\n\
+        "{}{usage}\n\
+\x20 {name} [options] [file]\n\
 \n\
-  Options can be specified in any order. The file can be piped into the utility, or it\n\
-  can be referenced as an argument. If the file is YAML, the output will be JSON, or\n\
-  vice versa.\n\
+\x20 Options can be specified in any order. The file can be piped into the utility, or it\n\
+\x20 can be referenced as an argument. If the file is YAML, the output will be JSON, or\n\
+\x20 vice versa.\n\
 \n\
 {options}\n\
-  -c                     Colorize the output for the specified file.\n\
-  -d                     Decolorize the output for piped input or file.\n\
-  -v, --version          Print version and exit.\n\
-  -?, --help, -h         Show this help message and exit.\n\
+\x20 -c                     Colorize the output for the specified file.\n\
+\x20 -d                     Decolorize the output for piped input or file.\n\
+\x20 -v, --version          Print version and exit.\n\
+\x20 -?, --help, -h         Show this help message and exit.\n\
 \n\
 {examples}\n\
-  cat file | {name}\n\
-  {name} /path/to/file\n\
-  {name} /path/to/file -d\n\
-  {name} file.yaml -c        Prints a colorized version of the file. Does not convert.\n\
-  {name} -h\n"
+\x20 cat file | {name}\n\
+\x20 {name} /path/to/file\n\
+\x20 {name} /path/to/file -d\n\
+\x20 {name} file.yaml -c        Prints a colorized version of the file. Does not convert.\n\
+\x20 {name} -h\n",
+        help::header(color, PROGRAM_NAME, version, "JSON / YAML converter")
     )
 }
 

@@ -1,6 +1,7 @@
 //! Memorable password generation for the `pgen` utility.
 
 use crate::color::ColorMode;
+use crate::help;
 use openssl::rand::rand_bytes;
 use std::collections::HashSet;
 use std::ffi::OsString;
@@ -76,21 +77,20 @@ fn is_help_flag(value: &OsString) -> bool {
 
 fn help(color: ColorMode, version: &str) -> String {
     let name = color.paint(WHITE, PROGRAM_NAME);
-    let usage = color.paint(WHITE, "Usage");
-    let options = color.paint(WHITE, "Options");
+    let usage = help::heading(color, "Usage");
+    let options = help::heading(color, "Options");
     format!(
-        "{name} v{version}\n\
-Memorable password generator — https://github.com/queone/rkit\n\
-{usage}\n\
-  {name} [option]\n\
+        "{}{usage}\n\
+\x20 {name} [option]\n\
 \n\
 {options}\n\
-                     Without arguments it generates a 3-word memorable password phrase\n\
-  NUMBER             Generates a NUMBER-word memorable password phrase\n\
-                     For example, if NUMBER is '6' it generates a 6-word phrase\n\
-                     Minimum is 1, maximum is 9\n\
-  -v, --version      Print version and exit\n\
-  -?, -h, --help     Print this usage page\n"
+\x20                    Without arguments it generates a 3-word memorable password phrase\n\
+\x20 NUMBER             Generates a NUMBER-word memorable password phrase\n\
+\x20                    For example, if NUMBER is '6' it generates a 6-word phrase\n\
+\x20                    Minimum is 1, maximum is 9\n\
+\x20 -v, --version      Print version and exit\n\
+\x20 -?, -h, --help     Print this usage page\n",
+        help::header(color, PROGRAM_NAME, version, "Memorable password generator")
     )
 }
 

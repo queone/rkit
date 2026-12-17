@@ -13,7 +13,7 @@ fn version_is_terminal_and_exact() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"pgen v1.2.3\n");
+    assert_eq!(output.stdout, b"pgen v1.2.4\n");
     assert!(output.stderr.is_empty());
 }
 
@@ -126,7 +126,7 @@ fn alphanumeric_password_is_sixteen_chars_with_consonant_first() {
 fn documentation_describes_password_generator_behavior() {
     let readme = include_str!("../README.md");
     assert!(readme.contains("## pgen"));
-    assert!(readme.contains("pgen v1.2.3"));
+    assert!(readme.contains("pgen v1.2.4"));
     assert!(readme.contains("NUMBER must be 1 thru 9."));
     let arch = include_str!("../arch.md");
     assert!(arch.contains("### pgen"));

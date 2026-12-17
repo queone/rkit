@@ -1,6 +1,7 @@
 //! ANSI SGR removal and stream routing for the `decolor` utility.
 
 use crate::color::ColorMode;
+use crate::help;
 use std::ffi::OsString;
 use std::io::{self, IsTerminal, Read, Write};
 use std::path::Path;
@@ -93,27 +94,26 @@ fn is_flag(value: &OsString, short: &str, long: &str) -> bool {
 
 fn help(color: ColorMode, version: &str) -> String {
     let name = color.paint(WHITE, PROGRAM_NAME);
-    let usage = color.paint(WHITE, "Usage");
-    let options = color.paint(WHITE, "Options");
-    let examples = color.paint(WHITE, "Examples");
+    let usage = help::heading(color, "Usage");
+    let options = help::heading(color, "Options");
+    let examples = help::heading(color, "Examples");
     format!(
-        "{name} v{version}\n\
-Text decolorizer — https://github.com/queone/rkit\n\
-{usage}\n\
-  {name} [options] [file]\n\
+        "{}{usage}\n\
+\x20 {name} [options] [file]\n\
 \n\
-  The file can be piped into the utility, or referenced as an argument.\n\
+\x20 The file can be piped into the utility, or referenced as an argument.\n\
 \n\
 {options}\n\
-  |piped input|       Piped text is decolorized\n\
-  FILENAME            Decolorize the given file path\n\
-  -v, --version       Print version and exit\n\
-  -?, -h, --help      Show this help message and exit\n\
+\x20 |piped input|       Piped text is decolorized\n\
+\x20 FILENAME            Decolorize the given file path\n\
+\x20 -v, --version       Print version and exit\n\
+\x20 -?, -h, --help      Show this help message and exit\n\
 \n\
 {examples}\n\
-  cat file | {name}\n\
-  {name} /path/to/file\n\
-  {name} -h\n"
+\x20 cat file | {name}\n\
+\x20 {name} /path/to/file\n\
+\x20 {name} -h\n",
+        help::header(color, PROGRAM_NAME, version, "Text decolorizer")
     )
 }
 

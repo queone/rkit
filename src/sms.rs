@@ -1,5 +1,7 @@
 //! SMS-sending and config-file migration behavior for the `sms` utility.
 
+use crate::color::ColorMode;
+use crate::help;
 use crate::pman::{HttpRequest, HttpTransport, TcpHttpTransport};
 use std::env;
 use std::ffi::OsString;
@@ -109,12 +111,21 @@ where
 }
 
 fn usage_text(version: &str) -> String {
+    let color = ColorMode::detect_stdout();
     format!(
-        "SMS CLI utility {version}\n\
-{PROGRAM_NAME} <CellPhoneNum> <Message>\n\
-{PROGRAM_NAME} -v | --version\n\
-{PROGRAM_NAME} -y Create skeleton ~/.config/{PROGRAM_NAME}/config.ini file\n\
-Visit https://textbelt.com for more info.\n"
+        "{}{}\n\
+\x20 {PROGRAM_NAME} <CellPhoneNum> <Message>\n\
+\n\
+\x20 Sends the message through https://textbelt.com with the key in\n\
+\x20 ~/.config/{PROGRAM_NAME}/config.ini.\n\
+\n\
+{}\n\
+\x20 -y, --init      Create skeleton ~/.config/{PROGRAM_NAME}/config.ini file\n\
+\x20 -v, --version   Print version and exit\n\
+\x20 -h, -?, --help  Show this help message and exit\n",
+        help::header(color, PROGRAM_NAME, version, "SMS CLI utility"),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
     )
 }
 

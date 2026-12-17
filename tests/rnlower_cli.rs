@@ -18,7 +18,7 @@ fn version_is_terminal_and_exact() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"rnlower v2.0.0\n");
+    assert_eq!(output.stdout, b"rnlower v2.1.0\n");
     assert!(output.stderr.is_empty());
 }
 

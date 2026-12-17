@@ -1,6 +1,7 @@
 //! Homebrew update, upgrade, cask-upgrade, and cleanup behavior.
 
 use crate::color::ColorMode;
+use crate::help;
 use std::ffi::OsString;
 use std::io;
 use std::process::{Command, Output, Stdio};
@@ -43,6 +44,10 @@ where
     }
 
     let color = ColorMode::detect_stdout();
+    if is_help_request(&args) {
+        print!("{}", help_text(color, version));
+        return Ok(());
+    }
     println!("{PROGRAM_NAME} {version}\n");
 
     run_streamed_command(&["update"], "brew update", color)
@@ -72,6 +77,29 @@ where
 
 fn is_version_request(args: &[OsString]) -> bool {
     args.len() == 1 && matches!(args[0].to_str(), Some("-v" | "--version"))
+}
+
+fn is_help_request(args: &[OsString]) -> bool {
+    args.len() == 1 && matches!(args[0].to_str(), Some("-h" | "-?" | "--help"))
+}
+
+fn help_text(color: ColorMode, version: &str) -> String {
+    format!(
+        "{}{}\n  {PROGRAM_NAME} [options]\n\n  \
+Runs brew update, brew upgrade, brew upgrade for each installed cask, and\n  \
+brew cleanup -s. It changes installed Homebrew packages.\n\n\
+{}\n  \
+-v, --version   Print version and exit\n  \
+-h, -?, --help  Show this help message and exit\n",
+        help::header(
+            color,
+            PROGRAM_NAME,
+            version,
+            "Homebrew updater, upgrader, and cleaner"
+        ),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
+    )
 }
 
 fn list_casks() -> Result<Vec<OsString>, CommandError> {
@@ -194,6 +222,27 @@ mod tests {
             OsString::from("extra")
         ]));
         assert!(!is_version_request(&[OsString::from("--help")]));
+    }
+
+    #[test]
+    fn help_request_requires_one_exact_argument() {
+        for flag in ["-h", "-?", "--help"] {
+            assert!(is_help_request(&[OsString::from(flag)]));
+        }
+        assert!(!is_help_request(&[]));
+        assert!(!is_help_request(&[
+            OsString::from("-h"),
+            OsString::from("extra")
+        ]));
+    }
+
+    #[test]
+    fn help_starts_with_shared_header() {
+        let text = help_text(ColorMode::new(false), "1.4.0");
+        assert!(text.starts_with(
+            "brew-update v1.4.0\nHomebrew updater, upgrader, and cleaner\ngithub.com/queone/rkit\n\nUsage\n"
+        ));
+        assert!(text.contains("\nOptions\n"));
     }
 
     #[test]

@@ -18,17 +18,18 @@ fn run(args: &[&str]) -> Output {
 fn version_is_build_compatible() {
     let output = run(&["--version"]);
     assert!(output.status.success());
-    assert_eq!(String::from_utf8_lossy(&output.stdout), "attune v0.2.0\n");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "attune v0.3.0\n");
     assert!(output.stderr.is_empty());
 }
 
 #[test]
 fn command_aliases_and_help_are_exposed() {
-    for command in ["help", "h", "--help", "-h"] {
+    for command in ["help", "h", "--help", "-h", "-?"] {
         let output = run(&[command]);
         assert!(output.status.success());
         let text = String::from_utf8_lossy(&output.stdout);
-        assert!(text.contains("(p|plan)"));
+        assert!(text.starts_with("attune v"));
+        assert!(text.contains("p, plan"));
         assert!(text.contains("-d, --diagnostic"));
     }
 }

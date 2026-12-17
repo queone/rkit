@@ -61,7 +61,7 @@ fn version_is_terminal_and_exact() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"bak v2.0.0\n");
+    assert_eq!(output.stdout, b"bak v2.1.0\n");
     assert!(output.stderr.is_empty());
 }
 
@@ -116,7 +116,7 @@ fn backs_up_files_and_uses_alphabetic_collision_suffixes() {
 fn documentation_describes_backup_behavior() {
     let readme = include_str!("../README.md");
     assert!(readme.contains("## bak"));
-    assert!(readme.contains("bak v2.0.0"));
+    assert!(readme.contains("bak v2.1.0"));
     assert!(readme.contains("Usage: bak <file|directory>"));
     assert!(readme.contains("(`a`, `b`, …, `z`, `aa`, …)"));
     assert!(readme.contains("falls back to the UTC calendar date"));
@@ -125,6 +125,61 @@ fn documentation_describes_backup_behavior() {
     assert!(arch.contains("### bak"));
     assert!(arch.contains("host `date` command with a UTC fallback"));
     assert!(arch.contains("do not add a runtime dependency for these utilities"));
+}
+
+#[test]
+fn lone_help_flag_prints_help_without_copying_a_file_of_that_name() {
+    for flag in ["-h", "-?", "--help"] {
+        let directory = temp_dir();
+        fs::write(directory.join(flag), b"payload").unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_bak"))
+            .arg(flag)
+            .current_dir(&directory)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{flag}");
+        assert!(output.stdout.starts_with(b"bak v2.1.0\n"), "{flag}");
+        assert!(output.stderr.is_empty());
+        assert_eq!(
+            fs::read_dir(&directory).unwrap().count(),
+            1,
+            "{flag} made a copy"
+        );
+        fs::remove_dir_all(directory).unwrap();
+    }
+}
+
+#[test]
+fn dot_slash_path_still_backs_up_a_file_named_like_a_help_flag() {
+    let directory = temp_dir();
+    fs::write(directory.join("-h"), b"payload").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_bak"))
+        .arg("./-h")
+        .current_dir(&directory)
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    assert!(output.stdout.is_empty());
+    assert_eq!(
+        fs::read(backup_path(&directory, "-h.20")).unwrap(),
+        b"payload"
+    );
+    fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn help_flag_after_a_path_keeps_the_usage_error() {
+    let directory = temp_dir();
+    fs::write(directory.join("source.txt"), b"payload").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_bak"))
+        .args(["source.txt", "-h"])
+        .current_dir(&directory)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.stdout, b"Usage: bak <file|directory>\n");
+    assert_eq!(fs::read_dir(&directory).unwrap().count(), 1);
+    fs::remove_dir_all(directory).unwrap();
 }
 
 #[test]

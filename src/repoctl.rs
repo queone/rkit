@@ -1,6 +1,7 @@
 //! Multi-repository Git status and operation reporting for `repoctl`.
 
 use crate::color::ColorMode;
+use crate::help;
 use std::ffi::OsString;
 use std::fs;
 use std::io::{self, BufRead, BufReader, Read, Write};
@@ -154,6 +155,18 @@ where
     }
 
     match command {
+        "help" | "version" => {
+            if !operands.is_empty() {
+                return Err(CliError::usage(format!(
+                    "{command}: expected no arguments; use repoctl --help"
+                )));
+            }
+            Ok(if command == "help" {
+                Command::Help
+            } else {
+                Command::Version
+            })
+        }
         "s" | "status" => Ok(Command::Status { repos: operands }),
         "p" | "pull" => Ok(Command::Pull { repos: operands }),
         "b" | "build" => Ok(Command::Build { repos: operands }),
@@ -203,7 +216,7 @@ where
             })
         }
         _ => Err(CliError::usage(format!(
-            "parse command {command:?}: expected s/status, p/pull, c/clone, l/list, or b/build; use repoctl --help"
+            "parse command {command:?}: expected s/status, p/pull, c/clone, l/list, b/build, help, or version; use repoctl --help"
         ))),
     }
 }
@@ -1063,14 +1076,29 @@ fn emit(stdout: &mut impl Write, _stderr: &mut impl Write, text: &str) -> Result
 
 fn help(color: ColorMode, version: &str) -> String {
     let name = color.paint("38;5;15", PROGRAM_NAME);
+    let usage = help::heading(color, "Usage");
+    let commands = help::heading(color, "Commands");
+    let options = help::heading(color, "Options");
+    let clone = help::heading(color, "Clone");
     format!(
-        "{name} v{version}\n\
-Control a collection of local Git repositories.\n\n\
-Usage\n  {name} COMMAND [REPO ...]\n  {name} clone NAME\n  {name} clone OWNER REPO ...\n  {name} clone OWNER/REPO\n\n\
-Commands\n  s, status  Show repository status\n  p, pull    Pull selected repositories\n  c, clone   Clone a repository (see below)\n  l, list    List repositories in scope\n  b, build   Run ./build.sh in selected repositories\n\n\
-Clone\n  clone NAME bulk-clones NAME's repositories when NAME matches your\n  authenticated GitHub account or an org you belong to, else searches\n  those repositories for one named NAME. clone OWNER REPO ... and\n  clone OWNER/REPO clone directly with no scope check.\n\n\
-Options\n  -v, --version  Print version and exit\n  -h, -?, --help Show this help message and exit\n\n\
-Summary rows are sorted by Origin and show Repo, Origin, and operation Status.\n"
+        "{}\
+{usage}\n  {name} COMMAND [REPO ...]\n  {name} clone NAME\n  {name} clone OWNER REPO ...\n  {name} clone OWNER/REPO\n\n\
+{commands}\n\
+\x20 s, status  Read each repository's Git status; changes no files\n\
+\x20 p, pull    Pull each selected repository; changes its working tree\n\
+\x20 c, clone   Clone into the current folder; creates repository folders (see Clone)\n\
+\x20 l, list    Read the GitHub repositories in scope; changes no files\n\
+\x20 b, build   Run ./build.sh in each selected repository; the build may change files\n\
+\x20 help       Print this help; changes no files\n\
+\x20 version    Print the version; changes no files\n\n\
+{options}\n  -v, --version  Print version and exit\n  -h, -?, --help Show this help message and exit\n\n\
+{clone}\n  clone NAME bulk-clones NAME's repositories when NAME matches your\n  authenticated GitHub account or an org you belong to, else searches\n  those repositories for one named NAME. clone OWNER REPO ... and\n  clone OWNER/REPO clone directly with no scope check.\n",
+        help::header(
+            color,
+            PROGRAM_NAME,
+            version,
+            "Control a collection of local Git repositories"
+        )
     )
 }
 
@@ -1092,6 +1120,33 @@ mod tests {
             );
             assert!(stderr.is_empty(), "request {request}");
         }
+    }
+
+    #[test]
+    fn help_and_version_commands_match_the_flags() {
+        let mut flag_out = Vec::new();
+        let mut command_out = Vec::new();
+        let mut stderr = Vec::new();
+        assert_eq!(
+            run(["--help"], "9.9.9", &mut flag_out, &mut stderr).unwrap(),
+            0
+        );
+        assert_eq!(
+            run(["help"], "9.9.9", &mut command_out, &mut stderr).unwrap(),
+            0
+        );
+        assert_eq!(command_out, flag_out);
+        // Help colors itself when the test runs in a terminal.
+        assert!(crate::decolor::clear_sgr(&flag_out).starts_with(b"repoctl v9.9.9\n"));
+
+        let mut version_out = Vec::new();
+        assert_eq!(
+            run(["version"], "9.9.9", &mut version_out, &mut stderr).unwrap(),
+            0
+        );
+        assert_eq!(String::from_utf8(version_out).unwrap(), "repoctl v9.9.9\n");
+        assert!(stderr.is_empty());
+        assert!(run(["help", "extra"], "9.9.9", &mut Vec::new(), &mut Vec::new()).is_err());
     }
 
     struct BrokenWriter;

@@ -1,6 +1,7 @@
 //! Regex search/replace-across-a-file-tree behavior for the `fr` utility.
 
 use crate::color::ColorMode;
+use crate::help;
 use regex::bytes::Regex as BytesRegex;
 use std::ffi::OsString;
 use std::fs::{self, OpenOptions};
@@ -49,6 +50,10 @@ where
     let args: Vec<OsString> = args.into_iter().map(Into::into).collect();
     if args.len() == 1 && is_flag(&args[0], "-v", "--version") {
         let _ = writeln!(stdout, "{PROGRAM_NAME} v{version}");
+        return 0;
+    }
+    if args.len() == 1 && matches!(args[0].to_str(), Some("-h" | "-?" | "--help")) {
+        let _ = write!(stdout, "{}", help_text(ColorMode::detect_stdout(), version));
         return 0;
     }
 
@@ -106,6 +111,26 @@ fn usage_text() -> String {
   {PROGRAM_NAME} <REGEX>                -> search-only mode\n\
   {PROGRAM_NAME} <FROM> <TO>            -> show-only mode\n\
   {PROGRAM_NAME} <FROM> <TO> -f         -> replace-and-write mode\n"
+    )
+}
+
+fn help_text(color: ColorMode, version: &str) -> String {
+    format!(
+        "{}{}\n\
+\x20 {PROGRAM_NAME} <REGEX>                -> search-only mode\n\
+\x20 {PROGRAM_NAME} <FROM> <TO>            -> show-only mode\n\
+\x20 {PROGRAM_NAME} <FROM> <TO> -f         -> replace-and-write mode\n\
+\n\
+\x20 Searches regular files under the current folder, skipping hidden folders.\n\
+\x20 Only the -f form changes files.\n\
+\n\
+{}\n\
+\x20 -f, --force     Write replacements to the files\n\
+\x20 -v, --version   Print version and exit\n\
+\x20 -h, -?, --help  Show this help message and exit\n",
+        help::header(color, PROGRAM_NAME, version, "Recursive find and replace"),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
     )
 }
 
@@ -373,6 +398,39 @@ mod tests {
         assert_eq!(code, 0);
         assert!(stdout.is_empty());
         assert!(stderr.is_empty());
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn lone_help_flag_prints_help_instead_of_searching() {
+        for flag in ["-h", "-?", "--help"] {
+            let directory = temp_dir();
+            fs::write(directory.join("note.txt"), b"-h -? --help\n").unwrap();
+            let mut stdout = Vec::new();
+            let mut stderr = Vec::new();
+            let code = run_at([flag], "1.0.0", &directory, &mut stdout, &mut stderr);
+            assert_eq!(code, 0, "{flag}");
+            // Help colors itself when the test runs in a terminal.
+            let text = String::from_utf8(crate::decolor::clear_sgr(&stdout)).unwrap();
+            assert!(text.starts_with("fr v1.0.0\n"), "{flag}: {text}");
+            assert!(!text.contains("note.txt"), "{flag} searched");
+            assert!(stderr.is_empty());
+            fs::remove_dir_all(directory).unwrap();
+        }
+    }
+
+    #[test]
+    fn help_flag_after_a_pattern_keeps_show_only_mode() {
+        let directory = temp_dir();
+        fs::write(directory.join("note.txt"), b"foo\n").unwrap();
+        let mut stdout = Vec::new();
+        let mut stderr = Vec::new();
+        let code = run_at(["foo", "-h"], "1.0.0", &directory, &mut stdout, &mut stderr);
+        assert_eq!(code, 0);
+        let text = String::from_utf8(stdout).unwrap();
+        assert!(text.contains("note.txt"), "{text}");
+        assert!(!text.starts_with("fr v"));
+        assert_eq!(fs::read(directory.join("note.txt")).unwrap(), b"foo\n");
         fs::remove_dir_all(directory).unwrap();
     }
 

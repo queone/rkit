@@ -1,6 +1,7 @@
 //! yt-dlp wrapper behavior for the `dl` utility.
 
 use crate::color::ColorMode;
+use crate::help;
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::Path;
@@ -40,7 +41,7 @@ where
             return 0;
         }
         if is_help_flag(&args[0]) {
-            let _ = write!(stdout, "{}", usage_text(color));
+            let _ = write!(stdout, "{}", usage_text(color, version));
             return 0;
         }
         if is_flag(&args[0], "-u", "--update") {
@@ -49,7 +50,7 @@ where
     }
 
     if args.len() != 2 {
-        let _ = write!(stdout, "{}", usage_text(color));
+        let _ = write!(stdout, "{}", usage_text(color, version));
         return 1;
     }
 
@@ -243,22 +244,30 @@ fn is_help_flag(value: &OsString) -> bool {
     value == "-?" || value == "-h" || value == "--help"
 }
 
-fn usage_text(color: ColorMode) -> String {
+fn usage_text(color: ColorMode, version: &str) -> String {
     let name = color.paint(WHITE, PROGRAM_NAME);
-    let options = color.paint(WHITE, "Options");
-    let examples = color.paint(WHITE, "Examples");
+    let usage = help::heading(color, "Usage");
+    let options = help::heading(color, "Options");
+    let examples = help::heading(color, "Examples");
     format!(
-        "Usage: {name} [OPTIONS] FILENAME \"URL\"\n\
+        "{}{usage}\n\
+\x20 {name} [OPTIONS] FILENAME \"URL\"\n\
 \n\
-{options}:\n\
-  -u, --update       Upgrade yt-dlp to nightly version\n\
-  -v, --version      Show version information\n\
-  -?, -h, --help     Show this help message and exit\n\
+{options}\n\
+\x20 -u, --update       Upgrade yt-dlp to nightly version\n\
+\x20 -v, --version      Show version information\n\
+\x20 -?, -h, --help     Show this help message and exit\n\
 \n\
-{examples}:\n\
-  {name} myvideo \"https://youtube.com/watch?v=...\"\n\
-  {name} -u\n\
-  {name} -v\n"
+{examples}\n\
+\x20 {name} myvideo \"https://youtube.com/watch?v=...\"\n\
+\x20 {name} -u\n\
+\x20 {name} -v\n",
+        help::header(
+            color,
+            PROGRAM_NAME,
+            version,
+            "Video downloader driving yt-dlp"
+        )
     )
 }
 

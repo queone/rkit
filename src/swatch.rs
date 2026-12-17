@@ -1,6 +1,7 @@
 //! Xterm palette and rkit ramp inspection for the `swatch` utility.
 
 use crate::color::ColorMode;
+use crate::help;
 use std::ffi::OsString;
 use std::io::Write;
 
@@ -103,11 +104,11 @@ where
         let _ = write!(stdout, "{}", help(color, version));
         return 0;
     }
-    if args.len() == 1 && is_version(&args[0]) {
+    if args.len() == 1 && (is_version(&args[0]) || args[0] == "version") {
         let _ = writeln!(stdout, "{PROGRAM_NAME} v{version}");
         return 0;
     }
-    if args.len() == 1 && is_help(&args[0]) {
+    if args.len() == 1 && (is_help(&args[0]) || args[0] == "help") {
         let _ = write!(stdout, "{}", help(color, version));
         return 0;
     }
@@ -153,7 +154,10 @@ fn parse_command(args: &[OsString]) -> Result<Command, String> {
         }
         "g" | "grid" => parse_grid(name, &args[1..]),
         "b" | "backgrounds" => parse_backgrounds(name, &args[1..]),
-        _ => Err(format!("unknown subcommand {name:?}; use p, g, or b")),
+        "help" | "version" => Err(format!("{name}: does not accept options or operands")),
+        _ => Err(format!(
+            "unknown subcommand {name:?}; use p, g, b, help, or version"
+        )),
     }
 }
 
@@ -419,16 +423,27 @@ fn diagnostic<E: Write>(stderr: &mut E, message: &str) -> u8 {
 
 fn help(color: ColorMode, version: &str) -> String {
     let name = color.paint(WHITE, PROGRAM_NAME);
-    let usage = color.paint(WHITE, "Usage");
-    let options = color.paint(WHITE, "Options");
-    let examples = color.paint(WHITE, "Examples");
+    let usage = help::heading(color, "Usage");
+    let commands = help::heading(color, "Commands");
+    let options = help::heading(color, "Options");
+    let examples = help::heading(color, "Examples");
     format!(
-        "{name} v{version}\nXterm palette and rkit ramp inspector\n\
-{usage}\n  {name} <subcommand> [options] [TOKEN]\n\
-\nSubcommands\n  p, palette       Print the complete xterm palette and rkit ramps\n  g, grid          Print the bordered ramp-by-step grid\n  b, backgrounds   Print background-ramp swatch rows\n\
+        "{}{usage}\n  {name} <command> [options] [TOKEN]\n\
+\n{commands}\n\
+\x20 p, palette       Print the complete xterm palette and rkit ramps; reads and changes no files\n\
+\x20 g, grid          Print the bordered ramp-by-step grid; reads and changes no files\n\
+\x20 b, backgrounds   Print background-ramp swatch rows; reads and changes no files\n\
+\x20 help             Print this help; changes no files\n\
+\x20 version          Print the version; changes no files\n\
 \n{options}\n  -r, --reverse          Use ramp colors as grid cell backgrounds\n  -f, --foreground INDEX Set grid or swatch text to xterm INDEX (0-255)\n  -v, --version          Print version and exit\n  -?, -h, --help         Print this usage page\n\
 \n  TOKEN defaults to TOKEN when omitted or empty. Grid --foreground requires --reverse.\n\
-\n{examples}\n  swatch p\n  swatch palette\n  swatch g --reverse HEADER\n  swatch b --foreground 15 LABEL\n"
+\n{examples}\n  swatch p\n  swatch palette\n  swatch g --reverse HEADER\n  swatch b --foreground 15 LABEL\n",
+        help::header(
+            color,
+            PROGRAM_NAME,
+            version,
+            "Xterm palette and rkit ramp inspector"
+        )
     )
 }
 
@@ -451,6 +466,19 @@ mod tests {
             String::from_utf8(stdout).unwrap(),
             String::from_utf8(stderr).unwrap(),
         )
+    }
+
+    #[test]
+    fn help_and_version_commands_match_the_flags() {
+        let help_flag = invoke(&["--help"], false);
+        assert_eq!(invoke(&["help"], false), help_flag);
+        assert_eq!(help_flag.0, 0);
+        assert!(help_flag.1.starts_with("swatch v1.0.0\n"));
+        assert_eq!(
+            invoke(&["version"], false),
+            (0, "swatch v1.0.0\n".to_owned(), String::new())
+        );
+        assert_eq!(invoke(&["help", "extra"], false).0, 2);
     }
 
     #[test]

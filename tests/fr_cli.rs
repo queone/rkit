@@ -19,7 +19,7 @@ fn version_is_terminal_and_exact() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"fr v2.0.0\n");
+    assert_eq!(output.stdout, b"fr v2.1.0\n");
     assert!(output.stderr.is_empty());
 }
 
@@ -114,7 +114,7 @@ fn nested_directories_are_walked_and_hidden_directories_are_skipped() {
 fn documentation_describes_fr_behavior() {
     let readme = include_str!("../README.md");
     assert!(readme.contains("## fr"));
-    assert!(readme.contains("fr v2.0.0"));
+    assert!(readme.contains("fr v2.1.0"));
     let arch = include_str!("../arch.md");
     assert!(arch.contains("### fr"));
 }

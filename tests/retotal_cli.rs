@@ -20,22 +20,78 @@ fn version_is_terminal_and_exact() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"retotal v2.0.0\n");
+    assert_eq!(output.stdout, b"retotal v2.1.0\n");
     assert!(output.stderr.is_empty());
 }
 
 #[test]
 fn help_and_bad_argument_counts_show_usage_and_exit_zero() {
-    for args in [vec!["-h"], vec!["--help"], vec![], vec!["a", "b"]] {
+    for args in [
+        vec!["-h"],
+        vec!["-?"],
+        vec!["--help"],
+        vec![],
+        vec!["a", "b"],
+    ] {
         let output = Command::new(env!("CARGO_BIN_EXE_retotal"))
             .args(&args)
             .output()
             .unwrap();
         assert!(output.status.success(), "args {args:?}");
         let text = String::from_utf8_lossy(&output.stdout);
-        assert!(text.contains("retotal v2.0.0"));
+        assert!(text.contains("retotal v2.1.0"));
         assert!(text.contains("Consolidate"));
     }
+}
+
+const CSV: &str = "TYPE,DESCRIPTION,MO/AVG,YR/AVG,NOTES\nIncome,Salary,5000,60000,primary\n";
+
+#[test]
+fn lone_question_flag_prints_help_without_reading_a_file_of_that_name() {
+    let directory = temp_dir();
+    fs::write(directory.join("-?"), CSV).unwrap();
+    // An unreadable file makes any read of it fail, so success proves no read.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(directory.join("-?"), fs::Permissions::from_mode(0o000)).unwrap();
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_retotal"))
+        .arg("-?")
+        .current_dir(&directory)
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    assert!(output.stdout.starts_with(b"retotal v2.1.0\n"));
+    assert!(output.stderr.is_empty());
+    assert_eq!(
+        fs::read_dir(&directory).unwrap().count(),
+        1,
+        "wrote an output file"
+    );
+    fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn dot_slash_path_still_reads_a_file_named_like_the_question_flag() {
+    let directory = temp_dir();
+    fs::write(directory.join("-?"), CSV).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_retotal"))
+        .arg("./-?")
+        .current_dir(&directory)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        fs::read_to_string(directory.join("-?.txt"))
+            .unwrap()
+            .contains("Income - Salary")
+    );
+    fs::remove_dir_all(directory).unwrap();
 }
 
 #[test]
@@ -151,7 +207,7 @@ fn missing_input_reports_diagnostic_and_exits_one() {
 fn documentation_describes_retotal_behavior() {
     let readme = include_str!("../README.md");
     assert!(readme.contains("## retotal"));
-    assert!(readme.contains("retotal v2.0.0"));
+    assert!(readme.contains("retotal v2.1.0"));
     let arch = include_str!("../arch.md");
     assert!(arch.contains("### retotal"));
 }

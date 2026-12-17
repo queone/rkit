@@ -22,8 +22,28 @@ fn version_is_terminal_and_exact() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"certgen v2.0.0\n");
+    assert_eq!(output.stdout, b"certgen v2.1.0\n");
     assert!(output.stderr.is_empty());
+}
+
+#[test]
+fn help_forms_print_help_without_prompting_or_writing() {
+    for flag in ["-h", "-?", "--help"] {
+        let directory = temp_dir();
+        let output = Command::new(env!("CARGO_BIN_EXE_certgen"))
+            .arg(flag)
+            .current_dir(&directory)
+            .stdin(std::process::Stdio::null())
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{flag}");
+        let text = String::from_utf8(output.stdout).unwrap();
+        assert!(text.starts_with("certgen v2.1.0\n"), "{flag}: {text}");
+        assert!(!text.contains("Proceed"), "{flag}");
+        assert!(output.stderr.is_empty());
+        assert_eq!(fs::read_dir(&directory).unwrap().count(), 0);
+        fs::remove_dir_all(&directory).unwrap();
+    }
 }
 
 #[test]

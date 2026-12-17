@@ -1,6 +1,7 @@
 //! Shared video-section editing behavior for `vkeep` and `vdrop`.
 
 use crate::color::ColorMode;
+use crate::help;
 use std::ffi::OsString;
 use std::fs;
 use std::io::Write;
@@ -719,25 +720,17 @@ fn write_usage(stdout: &mut impl Write, invoked: &str, version: &str) {
         ("Keep only the middle 1:00..8:31", "vkeep 1:00 8:31 FILE"),
         ("Drop only the middle 1:00..8:31", "vdrop 1:00 8:31 FILE"),
     ];
-    let _ = writeln!(stdout, "{invoked} v{version}");
-    let _ = writeln!(
+    let _ = write!(
         stdout,
-        "Keep or drop a section of a video by driving ffmpeg.\n"
+        "{}",
+        help::header(
+            color,
+            invoked,
+            version,
+            "Keep or drop a section of a video by driving ffmpeg"
+        )
     );
-    let _ = writeln!(stdout, "{}", heading("Overview"));
-    let _ = writeln!(
-        stdout,
-        "  vkeep keeps the part you want. vdrop removes the part you don't want"
-    );
-    let _ = writeln!(
-        stdout,
-        "  (and joins the remainder). They are counterparts — every result is"
-    );
-    let _ = writeln!(
-        stdout,
-        "  reachable from either, but one form is usually shorter.\n"
-    );
-    let _ = writeln!(stdout, "{}", heading("Usage"));
+    let _ = writeln!(stdout, "{}", help::heading(color, "Usage"));
     let _ = writeln!(
         stdout,
         "  vkeep START [END] [-a] <input>     keep START..END"
@@ -746,30 +739,19 @@ fn write_usage(stdout: &mut impl Write, invoked: &str, version: &str) {
         stdout,
         "  vdrop START [END] [-a] <input>     drop START..END, join the rest\n"
     );
-    let _ = writeln!(stdout, "{}", heading("Timestamps"));
     let _ = writeln!(
         stdout,
-        "  MM:SS by default (8:31); a bare integer is whole seconds (90); HH:MM:SS"
+        "  START and END are MM:SS by default (8:31); a bare integer is whole seconds"
     );
     let _ = writeln!(
         stdout,
-        "  only when the source is longer than one hour. END is optional — omit it"
+        "  (90); HH:MM:SS only when the source is longer than one hour. END is"
     );
     let _ = writeln!(
         stdout,
-        "  (or pass the literal 'end') to reach the source end.\n"
+        "  optional — omit it (or pass the literal 'end') to reach the source end.\n"
     );
-    let _ = writeln!(stdout, "{}", heading("Cheatsheet"));
-    let _ = writeln!(stdout, "  {:<34}Use this", "What you want");
-    for (goal, command) in rows {
-        let command = if command.starts_with(&format!("{invoked} ")) {
-            heading(command)
-        } else {
-            command.to_owned()
-        };
-        let _ = writeln!(stdout, "  {goal:<34}{command}");
-    }
-    let _ = writeln!(stdout, "\n{}", heading("Options"));
+    let _ = writeln!(stdout, "{}", help::heading(color, "Options"));
     let _ = writeln!(
         stdout,
         "  -a, --accurate         Frame-accurate re-encode (default: fast keyframe copy)"
@@ -784,24 +766,16 @@ fn write_usage(stdout: &mut impl Write, invoked: &str, version: &str) {
         stdout,
         "  -h, -?, --help         Show this help message and exit\n"
     );
-    let _ = writeln!(stdout, "{}", heading("Notes"));
-    let _ = writeln!(
-        stdout,
-        "  vkeep 0 FILE copies the whole file. vdrop has no whole-file form —"
-    );
-    let _ = writeln!(
-        stdout,
-        "  dropping 0..end would remove everything, which vdrop refuses."
-    );
-    let _ = writeln!(
-        stdout,
-        "  A vdrop crossfade (-x) overlaps SECS seconds, so the output is that much"
-    );
-    let _ = writeln!(stdout, "  shorter than a hard cut.");
-    let _ = writeln!(
-        stdout,
-        "  Requires ffmpeg and ffprobe on PATH (brew install ffmpeg)."
-    );
+    let _ = writeln!(stdout, "{}", help::heading(color, "Cheatsheet"));
+    let _ = writeln!(stdout, "  {:<34}Use this", "What you want");
+    for (goal, command) in rows {
+        let command = if command.starts_with(&format!("{invoked} ")) {
+            heading(command)
+        } else {
+            command.to_owned()
+        };
+        let _ = writeln!(stdout, "  {goal:<34}{command}");
+    }
 }
 
 fn fail(stderr: &mut impl Write, name: &str, code: u8, message: String) -> u8 {

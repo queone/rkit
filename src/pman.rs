@@ -1,5 +1,7 @@
 //! Azure REST API calling behavior for the `pman` utility.
 
+use crate::color::ColorMode;
+use crate::help;
 use crate::tls;
 use std::ffi::OsString;
 use std::io::{self, BufRead, BufReader, Read, Write};
@@ -276,21 +278,29 @@ fn is_help_flag(value: &OsString) -> bool {
 }
 
 fn usage_text(version: &str) -> String {
+    let color = ColorMode::detect_stdout();
     format!(
-        "{PROGRAM_NAME} Azure REST API Caller v{version}\n\
-  This utility relies on the 'azm' command-line utility being installed,\n\
-  authenticated, and properly configured to obtain Azure access tokens.\n\
-  It uses azm to retrieve Microsoft Graph or Azure Resource Manager tokens\n\
-  based on the target endpoint.\n\
+        "{}{}\n\
+\x20 {PROGRAM_NAME} METHOD URL [-d, --data JSON]\n\
 \n\
-  Usage Examples:\n\
-    {PROGRAM_NAME} GET \"https://graph.microsoft.com/v1.0/me\"\n\
-    {PROGRAM_NAME} GET \"https://management.azure.com/subscriptions?api-version=2022-04-01\"\n\
-    {PROGRAM_NAME} GET \"https://graph.microsoft.com/v1.0/applications/<id>\"\n\
+\x20 This utility relies on the 'azm' command-line utility being installed,\n\
+\x20 authenticated, and properly configured to obtain Azure access tokens.\n\
+\x20 It uses azm to retrieve Microsoft Graph or Azure Resource Manager tokens\n\
+\x20 based on the target endpoint.\n\
 \n\
-  Options:\n\
-    -v, --version      Print version and exit\n\
-    -?, -h, --help     Print this usage page\n"
+{}\n\
+\x20 -d, --data JSON    Send JSON as the request body\n\
+\x20 -v, --version      Print version and exit\n\
+\x20 -?, -h, --help     Print this usage page\n\
+\n\
+{}\n\
+\x20 {PROGRAM_NAME} GET \"https://graph.microsoft.com/v1.0/me\"\n\
+\x20 {PROGRAM_NAME} GET \"https://management.azure.com/subscriptions?api-version=2022-04-01\"\n\
+\x20 {PROGRAM_NAME} GET \"https://graph.microsoft.com/v1.0/applications/<id>\"\n",
+        help::header(color, PROGRAM_NAME, version, "Azure REST API caller"),
+        help::heading(color, "Usage"),
+        help::heading(color, "Options"),
+        help::heading(color, "Examples"),
     )
 }
 

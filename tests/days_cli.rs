@@ -29,7 +29,7 @@ fn version_is_terminal_and_exact() {
         .output()
         .unwrap();
     assert!(output.status.success());
-    assert_eq!(output.stdout, b"days v1.1.0\n");
+    assert_eq!(output.stdout, b"days v1.1.1\n");
     assert!(output.stderr.is_empty());
 }
 
@@ -111,7 +111,7 @@ fn invalid_operands_return_contextual_errors() {
 fn documentation_describes_date_behavior() {
     let readme = include_str!("../README.md");
     assert!(readme.contains("## days"));
-    assert!(readme.contains("days v1.1.0"));
+    assert!(readme.contains("days v1.1.1"));
     assert!(readme.contains("`YYYY-MMM-DD`"));
     assert!(readme.contains("Date comparisons use UTC"));
     assert!(readme.contains("read from the host `date` command with a UTC fallback"));
