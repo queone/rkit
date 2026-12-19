@@ -35,7 +35,7 @@
    - Expect prep and release to write Git objects for their snapshots; a declined release leaves objects
      for Git to prune.
    - Prep runs no build, so run the full build first. Before its writes, prep checks `Cargo.toml`. It
-     sets the package version, leaves utility versions alone, and refreshes `Cargo.lock` with
+     sets the package version and a lone binary's version, and refreshes `Cargo.lock` with
      `cargo check`.
    - A failure after writes prints restore commands for the planned files and any lockfile; a failure
      to print the report does not. Restoring those files overwrites later edits.
@@ -59,6 +59,8 @@
 - Use only the labels `Decisions:` and `Risks:`, in that order; skip an empty label.
 - Write each label on its own line, then one decision or accepted risk per bullet, with its reason, in
   condensed Simplified Technical English.
+- Use at most 30 words in a bullet and 150 in a section; prep refuses a section over either limit.
+- Do not sign or date bullets.
 - Indent each later line of a bullet by two spaces.
 - When a release replaces an earlier decision, add `(replaced in vX.Y.Z)`, with the new release's version,
   to the end of the old bullet.

@@ -56,7 +56,8 @@ Keep repo-specific practices in `## Project Practices`; the shared text above it
 
 - Declare every installable Cargo binary with an explicit literal `[[bin]]` name and path.
 - Declare exactly one literal `PROGRAM_VERSION: &str` stable SemVer value in each declared binary path.
-- Raise a utility's `PROGRAM_VERSION` in the change that alters its behavior; prep sets only `Cargo.toml`.
+- If `Cargo.toml` declares one binary, prep sets its `PROGRAM_VERSION`; otherwise, raise each binary's
+  in the change that alters its behavior.
 - Document public Rust items with rustdoc comments.
 - Confine `unsafe` code to the smallest scope, and document the safety invariant of each `unsafe` block.
 - Keep `Cargo.lock` tracked in an application repository.
