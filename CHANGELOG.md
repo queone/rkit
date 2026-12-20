@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | |
+| 1.19.3 | Update shared gavel files to v0.81.1 |
 | 1.19.2 | Update shared gavel files to v0.80.0 |
 | 1.19.1 | Update shared gavel files to v0.78.0 |
 | 1.19.0 | AC64 utility help meets gavel help rules; adopt gavel v0.65.0 shared files |
