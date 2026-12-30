@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | |
+| 1.19.8 | Update gavel shared files to v0.93.0 |
 | 1.19.7 | Update gavel to v0.90.0 |
 | 1.19.6 | Remove notes on who made each decision from history |
 | 1.19.5 | Update gavel to v0.87.0 |
