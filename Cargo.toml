@@ -1,6 +1,6 @@
 [package]
 name = "rkit"
-version = "1.19.11"
+version = "1.19.12"
 edition = "2024"
 repository = "https://github.com/queone/rkit"
 
